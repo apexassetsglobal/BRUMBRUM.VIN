@@ -232,13 +232,76 @@ const legacyPartBodies={
   body_parts:['Części karoserii','Body parts'],electronics_navigation:['Elektronika i nawigacje','Electronics and navigation']
 };
 
+const categorySections = {
+  trailer: [
+    [['Transport towarów', 'Freight trailers'], 'cargo_trailer refrigerated_trailer box_trailer tipper_trailer'],
+    [['Transport pojazdów i maszyn', 'Vehicle and machinery transport'], 'flatbed_trailer motorcycle_trailer scooter_quad_trailer boat_trailer plant_trailer'],
+    [['Rolnictwo i przewóz zwierząt', 'Agriculture and livestock'], 'bale_trailer horse_trailer livestock_trailer'],
+    [['Turystyka i gastronomia', 'Travel and catering'], 'travel_trailer catering_trailer'],
+    [['Naczepy', 'Semi-trailers'], 'semi_curtain semi_refrigerated semi_tipper semi_container semi_lowbed semi_tanker semi_walking_floor semi_silo semi_car_transporter']
+  ],
+  marine_air: [
+    [['Na wodzie', 'On the water'], 'motor_yacht motor_boat_rib jet_ski sailboat catamaran fishing_boat'],
+    [['W powietrzu', 'In the air'], 'ultralight']
+  ],
+  motorcycle: [
+    [['Szosa i turystyka', 'Road and touring'], 'naked sportbike touring sport_touring cruiser'],
+    [['Teren i wyprawy', 'Off-road and adventure'], 'adventure enduro scrambler supermoto'],
+    [['Klasyki i custom', 'Classic and custom'], 'classic chopper cafe_bobber'],
+    [['Elektryczne i minibike', 'Electric and minibikes'], 'electric_motorcycle minibike']
+  ],
+  construction: [
+    [['Roboty ziemne i załadunek', 'Earthmoving and loading'], 'excavator mini_excavator backhoe loader skid_steer bulldozer articulated_dumper'],
+    [['Budowa dróg', 'Road construction'], 'roller grader paver'],
+    [['Dźwigi, wiertnice i kruszarki', 'Cranes, drilling and crushing'], 'crane drilling_rig mobile_crusher']
+  ],
+  farm: [
+    [['Ciągniki, ładowarki i transport', 'Tractors, loaders and transport'], 'farm_tractor farm_loader farm_trailer_spreader'],
+    [['Uprawa, siew i nawożenie', 'Tillage, sowing and crop care'], 'seed_drill disc_harrow farm_plough fertilizer_spreader sprayer'],
+    [['Zbiór i prace zielonkowe', 'Harvesting and forage'], 'combine forage_harvester beet_harvester baler farm_mower']
+  ],
+  truck: [
+    [['Ciągniki i podwozia', 'Tractor units and chassis'], 'tractor rigid_truck'],
+    [['Przewóz ładunków', 'Freight transport'], 'box_truck refrigerated_truck flatbed_truck tanker_truck truck_curtain timber_truck'],
+    [['Budowlane i przeładunkowe', 'Construction and handling'], 'dump_truck concrete_mixer truck_hooklift truck_loader_crane']
+  ],
+  van: [
+    [['Furgony i zabudowy towarowe', 'Vans and cargo bodies'], 'panel van_crew van_dropside van_curtain van_box'],
+    [['Transport w kontrolowanej temperaturze', 'Temperature-controlled transport'], 'van_fridge van_insulated'],
+    [['Podwozia i zabudowy specjalne', 'Chassis and specialist bodies'], 'van_tipper van_transporter van_chassis van_hds']
+  ],
+  other: [
+    [['Rowery i mikromobilność', 'Bicycles and micromobility'], 'bicycle e_bike e_scooter mono_segway mobility_scooter'],
+    [['Mikrosamochody i trójkołowce', 'Microcars and three-wheelers'], 'microcar trike tuk_tuk cargo_tricycle'],
+    [['Pojazdy użytkowe i rekreacyjne', 'Utility and leisure vehicles'], 'golf_cart tracked_transporter']
+  ]
+};
+
+function groupedBodies(type, bodies) {
+  const remaining = new Map(Object.entries(bodies));
+  const groups = [];
+  for (const [title, keys] of categorySections[type]) {
+    const entries = [];
+    for (const key of keys.split(' ')) {
+      if (remaining.has(key)) {
+        entries.push([key, remaining.get(key)]);
+        remaining.delete(key);
+      }
+    }
+    if (entries.length) groups.push({title, bodies:Object.fromEntries(entries)});
+  }
+  if (remaining.size) groups.push({title:['Pozostałe', 'Other'], bodies:Object.fromEntries(remaining)});
+  return groups;
+}
+
 export function catalogBodyGroups(type) {
   if (type==='car') return passengerBodyGroups;
   if (type==='parts') return partsCatalogGroups;
   if (type==='trailer') {
     const {semi_trailer,...bodies}=specialisedBodies.trailer;
-    return [{bodies}];
+    return groupedBodies(type,bodies);
   }
+  if (Object.hasOwn(categorySections,type)) return groupedBodies(type,specialisedBodies[type]);
   return Object.hasOwn(specialisedBodies,type)?[{bodies:specialisedBodies[type]}]:[];
 }
 
