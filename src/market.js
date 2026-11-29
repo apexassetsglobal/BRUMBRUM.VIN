@@ -202,7 +202,9 @@ export async function search(ctx, params, settings = {}) {
   const conditions=["l.scope=?","l.status='published'","u.deleted_at IS NULL"];
   const args=[ctx.scope];
   conditions.push(robotics?"l.type='robot'":"l.type<>'robot'");
-  if(!robotics && params.get('bikes')==='1'){
+  const legacyBike=values.type==='other' && ['bicycle','e_bike'].includes(values.body);
+  if(!robotics && (params.get('bikes')==='1' || legacyBike)){
+    delete values.type;
     values.bikes='1';
     conditions.push("l.type='other' AND l.body IN ('bicycle','e_bike')");
     const kind=params.get('bikeKind');

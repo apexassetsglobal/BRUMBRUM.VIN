@@ -181,13 +181,16 @@ function vehicleSearchForm(ctx,{home=false,values={},sort='',open=false}={}) {
   const searchButton=submit(home?t('Szukaj pojazdów','Find vehicles'):t('Pokaż wyniki','Show results'),'search');
   const toggle=`<button class="${home?'text-link':'btn filter-open'}"${home?' id="filter-advanced-title" type="submit" name="filtry" value="1" formnovalidate':' type="button"'} data-filter-open-button aria-expanded="${open}" aria-controls="filter-advanced">${icon('sliders',18)}${filterTitle}${home?icon('down',16):''}</button>`;
   const scoped={minHours:'farm construction industrial garden forestry special',maxHours:'farm construction industrial garden forestry special',minGrossWeight:'trailer truck van',maxGrossWeight:'trailer truck van',gearbox:'car van truck camper',drive:'car van truck camper'};
-  const advanced=advancedSearchFields.map(key=>scoped[key]?`<div data-search-types="${scoped[key]}">${filter(ctx,key,values)}</div>`:filter(ctx,key,values)).join('');
-  const basic=fields(basicSearchFields);
+  const scopedType=!home && Object.hasOwn(ctx.catalog.types,values.type);
+  const advanced=advancedSearchFields.filter(key=>!scopedType || key!=='body').map(key=>scoped[key]?`<div data-search-types="${scoped[key]}">${filter(ctx,key,values)}</div>`:filter(ctx,key,values)).join('');
+  const familyBody=values.type==='trailer'&&semiTrailerBodies.includes(values.body)?'semi_trailer':values.body;
+  const familyKey=ctx.catalog.heavyFilters[familyBody]?.type===values.type && familyBody?values.type+':'+familyBody:values.type;
+  const basic=scopedType?'<input type="hidden" name="category" data-filter-type value="'+e(familyKey)+'">'+fields(['body',...basicSearchFields.filter(key=>key!=='type' && key!=='body')]):fields(basicSearchFields);
   const main=home?`<div class="quick-fields">${basic}${searchButton}</div>
     <div class="quick-foot"><a class="text-link" href="#kategorie">${icon('grid',18)}${t('Wszystkie kategorie','All categories')}</a>${toggle}</div>`:
     `<div class="filter-basic-fields">${basic}<div class="filter-quick-actions">${toggle}${searchButton}</div></div>`;
   const clear=home?`<button class="text-link" type="reset">${t('Wyczyść filtry','Clear filters')}</button>`:
-    link(ctx,'/szukaj',t('Wyczyść filtry','Clear filters'),'text-link');
+    link(ctx,scopedType?'/szukaj?'+new URLSearchParams({type:values.type}):'/szukaj',t('Wyczyść filtry','Clear filters'),'text-link');
   const label=home?t('Wyszukiwarka pojazdów','Vehicle search'):t('Filtry ogłoszeń','Listing filters');
   return `<form class="${home?'quick-search':'filter-top panel'}"${home?' id="filtry-pojazdow"':''} data-search-form action="${href(ctx,'/szukaj')}" method="get" aria-label="${label}">
     ${catalogData(ctx)}${sort?hidden('sort',sort):''}${main}
@@ -344,12 +347,12 @@ function vehicleCategory(ctx,type) {
   const bodies=Object.assign({},...catalogBodyGroups(type).map(group=>group.bodies));
   const count=type==='parts'?partsCatalogGroups.length:Object.keys(bodies).length;
   const columns=limit=>Math.ceil(count/Math.ceil(count/limit));
-  const destination=href(ctx,'/szukaj?'+new URLSearchParams({type}));
+  const destination=href(ctx,'/kategorie/'+encodeURIComponent(type));
   const anchors=(formerGroupAnchors.get(type)||[]).map(id=>`<span id="${id}" class="catalog-anchor" aria-hidden="true"></span>`).join('');
   return `<section class="catalog-vehicle-section" data-catalog-type="${e(type)}" aria-labelledby="catalog-title-${e(type)}">${anchors}
     <h3><a class="catalog-type-tile" data-vehicle-type="${e(type)}" data-vehicle-filter${type==='car'?' id="samochody-osobowe"':''} href="${e(destination)}">
       ${categoryPhoto(photo)}<strong id="catalog-title-${e(type)}">${e(categoryCaption(ctx,typeName(ctx,type)))}</strong>
-      <span class="catalog-type-action" aria-hidden="true">${ctx.t('Ogłoszenia w tej kategorii','Listings in this category')}</span></a></h3>
+      <span class="catalog-type-action" aria-hidden="true">${ctx.t('Wybierz podkategorię','Choose a subcategory')}</span></a></h3>
     ${count?`<div class="home-vehicle-variants" data-variant-count="${count}" style="--tablet-columns:${columns(3)};--medium-columns:${columns(4)};--wide-columns:${columns(6)}">${type==='parts'?partGroupVariants(ctx):categoryVariants(ctx,type,bodies)}</div>`:''}
   </section>`;
 }
@@ -533,10 +536,12 @@ export async function searchPage(ctx) {
   const params=ctx.url.searchParams;
   const {result,current,next}=await searchBatch(ctx,7);
   const partsMode=result.values.type==='parts';
-  const title=partsMode?t('Części i akcesoria','Parts and accessories'):t('Pojazdy na sprzedaż','Vehicles for sale');
+  const title=result.values.bikes?t('Rowery','Bicycles'):partsMode?t('Części i akcesoria','Parts and accessories'):Object.hasOwn(ctx.catalog.types,result.values.type)?typeName(ctx,result.values.type):t('Pojazdy na sprzedaż','Vehicles for sale');
   const filtersAndSort=new URLSearchParams(result.values);
   if (result.sort!=='latest') filtersAndSort.set('sort',result.sort);
-  const tags=Object.entries(result.values).map(([key,value])=>`<a class="chip active-chip" href="${e(queryLink(ctx,filtersAndSort,{[key]:null,...(key==='make'?{model:null}:{})}))}" aria-label="${e(t('Usuń filtr','Remove filter')+' '+lang(ctx,filterFields[key]||bicycleLabels[key]))}">${e(lang(ctx,filterFields[key]||bicycleLabels[key]))} <strong>${e(options[key]||key==='type'?optionName(ctx,key,value,result.values.type):value)}</strong>${icon('close',15)}</a>`).join('');
+  const scopeKey=result.values.bikes?'bikes':Object.hasOwn(ctx.catalog.types,result.values.type)?'type':'';
+  const clearUrl=scopeKey?'/szukaj?'+new URLSearchParams({[scopeKey]:result.values[scopeKey]}):'/szukaj';
+  const tags=Object.entries(result.values).filter(([key])=>key!==scopeKey).map(([key,value])=>`<a class="chip active-chip" href="${e(queryLink(ctx,filtersAndSort,{[key]:null,...(key==='make'?{model:null}:{})}))}" aria-label="${e(t('Usuń filtr','Remove filter')+' '+lang(ctx,filterFields[key]||bicycleLabels[key]))}">${e(lang(ctx,filterFields[key]||bicycleLabels[key]))} <strong>${e(options[key]||key==='type'?optionName(ctx,key,value,result.values.type):value)}</strong>${icon('close',15)}</a>`).join('');
   const titleCount=(partsMode?t('Wyniki części','Part results'):t('Wyniki','Results'))+' · '+result.total;
   const unfiltered=!Object.keys(result.values).length;
   const sample=!ctx.demo&&!result.total&&unfiltered?await demoCarPreview(ctx):'';
@@ -547,12 +552,12 @@ export async function searchPage(ctx) {
   const compareLink=`<a class="btn results-compare" href="${e(href(ctx,'/porownanie'))}" title="${e(compareName)}">
     ${icon('scale',20)}${resultActionLabels(compareName,t('Porównaj','Compare'))}</a>`;
   const resultsHeader=(reelButton='')=>`<div class="results-head"><h2 data-search-count>${e(titleCount)}</h2>${sort}${compareLink}${reelButton}</div>
-    ${tags?`<div class="active-filters">${tags}${link(ctx,'/szukaj',t('Wyczyść filtry','Clear filters'),'text-link')}</div>`:''}`;
+    ${tags?`<div class="active-filters">${tags}${link(ctx,clearUrl,t('Wyczyść filtry','Clear filters'),'text-link')}</div>`:''}`;
   const loadMore=next?`<div class="search-more"><a class="btn" href="${e(next)}" data-search-more>${t('Pokaż więcej ogłoszeń','Show more listings')} ${icon('down',17)}</a>
     <p class="form-status" role="status" data-search-status></p></div>`:'';
   const listings=result.total?`<div data-search-results>${await cards(ctx,result.offers,current,true,resultsHeader)}${loadMore}</div>`:
     resultsHeader()+empty(ctx,t('Brak ogłoszeń spełniających wybrane kryteria','No listings match your criteria'),unfiltered?t('Oferty pojawią się tutaj po zatwierdzeniu.','Listings will appear here after approval.'):
-      t('Zmień kryteria lub usuń część filtrów.','Change your criteria or remove some filters.'),unfiltered?'':link(ctx,'/szukaj',t('Wyczyść filtry','Clear filters'),'btn','close')+link(ctx,'/sprzedaj?'+new URLSearchParams(result.values.bikes?{type:'other',body:result.values.body||'bicycle',bikeKind:result.values.bikeKind||''}:{type:result.values.type||'car',body:result.values.body||''}),t('Dodaj ogłoszenie','Add listing'),'btn'),'search');
+      t('Zmień kryteria lub usuń część filtrów.','Change your criteria or remove some filters.'),unfiltered?'':link(ctx,clearUrl,t('Wyczyść filtry','Clear filters'),'btn','close')+link(ctx,'/sprzedaj?'+new URLSearchParams(result.values.bikes?{type:'other',body:result.values.body||'bicycle',bikeKind:result.values.bikeKind||''}:{type:result.values.type||'car',body:result.values.body||''}),t('Dodaj ogłoszenie','Add listing'),'btn'),'search');
   return {title,index:!params.size,body:wrap(pageHead(title)+
     `<div class="search-layout">${filters}<section class="search-main">${listings}${sample}</section></div>`)};
 }

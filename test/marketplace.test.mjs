@@ -827,6 +827,9 @@ test('07 · combined filters, sorting, pagination, comparison and direct URLs',a
     for (const anchor of ['odmiany-rekreacyjne','odmiany-transportu','samochody-i-kampery','motocykle-i-rekreacja','transport-i-maszyny']) {
       assert.ok(html.includes(`id="${anchor}"`),anchor);
     }
+    const bikeSearch=(await guest.go(prefix+'/szukaj?type=other&body=bicycle')).result;
+    assert.match(bikeSearch,/name="bikeKind"/);
+    assert.doesNotMatch(bikeSearch,/name="category"/);
     const allFilters=new Set();
     const sections=[...html.matchAll(/<section class="catalog-vehicle-section" data-catalog-type="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
     assert.deepEqual(sections.map(([,type])=>type),expectedTypes);
@@ -835,7 +838,7 @@ test('07 · combined filters, sorting, pagination, comparison and direct URLs',a
       assert.equal(header.type,type);
       assert.ok(block.indexOf('catalog-type-tile')<block.indexOf(type==='parts'?'category-part-group':'category-variant'),type);
       const {url}=header;
-      assert.equal(url,`${prefix}/szukaj?type=${type}`);
+      assert.equal(url,`${prefix}/kategorie/${type}`);
       const category=(await guest.go(`${prefix}/kategorie/${type}`)).result;
       assert.match(category,/class="[^"]*\bcatalog-type-body\b/);
       assert.deepEqual(linksWithClass(category,'catalog-back').map(link=>link.url),[(prefix||'/')+'#kategorie']);
@@ -869,7 +872,7 @@ test('07 · combined filters, sorting, pagination, comparison and direct URLs',a
         assert.equal(query.get('type'),type);
         if (tile!==all[0]) assert.ok(query.get('body'),tile.url);
         assert.equal(allFilters.has(tile.url),false,tile.url);
-        allFilters.add(tile.url);
+        allFilters.add(tile===all[0]?header.url:tile.url);
         if (prefix==='/demo') {
           const matches=(await guest.go('/demo/api/search'+searchUrl.search)).result;
           assert.equal(matches.total,offers.filter(offer=>offer.type===type&&(!query.has('body')||offer.body===query.get('body'))).length,searchUrl.search);

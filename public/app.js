@@ -633,7 +633,7 @@ for (const form of $$('[data-search-form]')) {
   body?.addEventListener('change',()=>{
     if (type.value==='trailer:semi_trailer') return;
     const activeType=type.value.split(':')[0];
-    const match=Object.keys(catalog).find(category=>category.endsWith(':'+body.value));
+    const match=Object.keys(catalog).find(category=>category===activeType+':'+body.value);
     type.value=match||activeType;
     if (match) updateBodies();
     updateMakes();
