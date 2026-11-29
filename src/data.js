@@ -1,6 +1,7 @@
 import { defaultHomeLogo, originalBrandLogo } from './brand-logos.js';
 import { after, changes, id, now, row, rows, stmt, text } from './core.js';
 import { semiTrailerBodies, vehicleTypes, vehicleBodies } from './vehicle-types.js';
+import { bikeModels } from './bicycles.js';
 import { heavyVehicleFilters, vehicleModels } from './vehicle-catalog.js';
 import { catalogDemoVehicles, taycanDemoNumber } from './demo-catalog.js';
 
@@ -71,6 +72,8 @@ export async function catalogFor(ctx) {
 
   const byType=new Map(Object.keys(types).map(type=>[type,new Map()]));
   const heavyMakes=new Map();
+  const bicycleMakes=new Map();
+  addConfiguredModels(bicycleMakes,bikeModels);
   const allMakes=new Map();
   function addModel(group,make,model) {
     if (!group.has(make)) group.set(make,new Set());
@@ -95,6 +98,7 @@ export async function catalogFor(ctx) {
     heavyMakes.set(body,makes);
   }
   for (const {type,body,make,model} of lookup) {
+    if(type==='other'&&['bicycle','e_bike'].includes(body)) addModel(bicycleMakes,make,model);
     if (byType.has(type)) addModel(byType.get(type),make,model);
     const heavyBody=type==='trailer'&&semiTrailerBodies.includes(body)?'semi_trailer':body;
     if (heavyMakes.has(heavyBody)&&heavyVehicleFilters[heavyBody][0]===type) addModel(heavyMakes.get(heavyBody),make,model);
@@ -121,6 +125,7 @@ export async function catalogFor(ctx) {
     .map(([make,models])=>[make,[...models].sort(order.compare)]));
   return {
     types,
+    bicycleMakes:sorted(bicycleMakes),
     makesByType:Object.fromEntries([['',sorted(allMakes)],...Array.from(byType,([type,makes])=>[type,sorted(makes)])]),
     heavyFilters:Object.fromEntries(Array.from(heavyMakes,([body,makes])=>{
       const [type,,pl,en]=heavyVehicleFilters[body];

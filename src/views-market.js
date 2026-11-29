@@ -1,3 +1,4 @@
+import { bikeKinds, bikeFields, electricFields, bicycleGroups, electricKinds } from './bicycles.js';
 import { youtubePromotionsSection } from './youtube-promotions.js';
 import { spinViewer } from './spin-viewer.js';
 import { demoSellerReels, publicReels } from './views-reels.js';
@@ -113,7 +114,7 @@ async function demoCarPreview(ctx) {
 }
 
 function filter(ctx,key,values={}) {
-  const t=ctx.t,catalog=ctx.catalog,caption=lang(ctx,filterFields[key]);
+  const t=ctx.t,catalog=ctx.catalog,caption=lang(ctx,filterFields[key]||bicycleLabels[key]);
   const value=values[key]||'';
   const hint={
     type:t('Wszystkie pojazdy','All vehicle types'),make:t('Wszystkie marki','All brands'),model:t('Każdy model','All models')
@@ -123,7 +124,7 @@ function filter(ctx,key,values={}) {
   const heavyBody=type==='trailer'&&semiTrailerBodies.includes(values.body)?'semi_trailer':values.body;
   const heavy=Object.hasOwn(catalog.heavyFilters,heavyBody)?catalog.heavyFilters[heavyBody]:null;
   const heavyType=heavy?.type===type?heavyBody:'';
-  const makes=heavyType?heavy.makes:Object.hasOwn(catalog.makesByType,type)?catalog.makesByType[type]:{};
+  const makes=values.bikes?catalog.bicycleMakes:heavyType?heavy.makes:Object.hasOwn(catalog.makesByType,type)?catalog.makesByType[type]:{};
   if (key==='type') {
     const items={...catalog.types,...Object.fromEntries(Object.entries(catalog.heavyFilters)
       .map(([body,entry])=>[entry.type+':'+body,entry.label]))};
@@ -179,6 +180,8 @@ function vehicleSearchForm(ctx,{home=false,values={},sort='',open=false}={}) {
   const fields=keys=>keys.map(key=>filter(ctx,key,values)).join('');
   const searchButton=submit(home?t('Szukaj pojazdów','Find vehicles'):t('Pokaż wyniki','Show results'),'search');
   const toggle=`<button class="${home?'text-link':'btn filter-open'}"${home?' id="filter-advanced-title" type="submit" name="filtry" value="1" formnovalidate':' type="button"'} data-filter-open-button aria-expanded="${open}" aria-controls="filter-advanced">${icon('sliders',18)}${filterTitle}${home?icon('down',16):''}</button>`;
+  const scoped={minHours:'farm construction industrial garden forestry special',maxHours:'farm construction industrial garden forestry special',minGrossWeight:'trailer truck van',maxGrossWeight:'trailer truck van',gearbox:'car van truck camper',drive:'car van truck camper'};
+  const advanced=advancedSearchFields.map(key=>scoped[key]?`<div data-search-types="${scoped[key]}">${filter(ctx,key,values)}</div>`:filter(ctx,key,values)).join('');
   const basic=fields(basicSearchFields);
   const main=home?`<div class="quick-fields">${basic}${searchButton}</div>
     <div class="quick-foot"><a class="text-link" href="#kategorie">${icon('grid',18)}${t('Wszystkie kategorie','All categories')}</a>${toggle}</div>`:
@@ -190,7 +193,7 @@ function vehicleSearchForm(ctx,{home=false,values={},sort='',open=false}={}) {
     ${catalogData(ctx)}${sort?hidden('sort',sort):''}${main}
     <section class="filter-advanced" id="filter-advanced" aria-labelledby="filter-advanced-title" data-filter-panel${home?' data-filter-inline':''}${open?' data-filter-open':''}>
       ${home?vehicleQuickFilters(ctx):`<div class="filter-head"><h2 id="filter-advanced-title">${filterTitle}</h2><button class="icon-button filter-close" data-filter-close type="button" aria-label="${t('Zamknij filtry','Close filters')}">${icon('close')}</button></div>`}
-      <div class="filter-extra-fields">${fields(advancedSearchFields)}</div>
+      <div class="filter-extra-fields">${advanced}</div>
       <div class="filter-actions">${clear}${searchButton}</div>
     </section></form>`;
 }
@@ -310,7 +313,7 @@ function categoryVariants(ctx,type,bodies) {
     const heavy=heavyVehicleFilters[body];
     const title=lang(ctx,heavy?.[0]===type?heavy.slice(2,4):label);
     const photo=categoryBodyPhotos[type]?.[body]||bodyPhotoAliases[body]||'category-body-'+body;
-    const destination=href(ctx,'/szukaj?'+new URLSearchParams({type,body}));
+    const destination=type==='other'&&['bicycle','e_bike'].includes(body)?href(ctx,'/kategorie/rowery')+(body==='e_bike'?'#electric':''):href(ctx,'/szukaj?'+new URLSearchParams({type,body}));
     return `<a class="category category-variant${type==='parts'?' category-part':''}" data-vehicle-filter href="${e(destination)}" title="${e(typeName(ctx,type)+' · '+title)}">
       ${type==='parts'?categoryPhoto(partPhotoAliases[body]||'parts/workshop.png'):categoryPhoto(photo)}<strong>${e(categoryCaption(ctx,title))}</strong></a>`;
   }).join('');
@@ -351,8 +354,36 @@ function vehicleCategory(ctx,type) {
   </section>`;
 }
 
+const bicycleLabels={bikes:['Rowery','Bicycles'],bikeKind:['Rodzaj roweru','Bicycle type'],...bikeFields,...electricFields,color:['Kolor','Colour']};
+function bicycleDirectory(ctx){
+  const url=(criteria={})=>'/szukaj?'+new URLSearchParams({bikes:'1',...criteria});
+  const tile=(caption,criteria)=>link(ctx,url(criteria),caption,'btn');
+  const groups=bicycleGroups.map(group=>sectionHead(lang(ctx,group.title))+
+    '<div class="field-grid">'+Object.entries(group.kinds).map(([bikeKind,label])=>tile(lang(ctx,label),{bikeKind})).join('')+'</div>').join('');
+  const electric=ctx.t('Rowery elektryczne','Electric bikes');
+  const links=Object.entries(electricKinds).map(([bikeKind,label])=>tile(bikeKind==='other'?ctx.t('Inne e-bike','Other e-bikes'):label,{body:'e_bike',bikeKind})).join('');
+  const title=ctx.t('Rowery','Bicycles');
+  return {title,index:!ctx.demo,body:wrap(pageHead(title,'',tile(ctx.t('Wszystkie rowery','All bicycles'),{}))+groups+
+    '<section id="electric">'+sectionHead(electric,tile(electric,{body:'e_bike'}))+'<div class="field-grid">'+links+'</div></section>')};
+}
+function bicycleSearchForm(ctx,values,sort){
+  const t=ctx.t;
+  const basic=['make','model','minPrice','maxPrice','condition','city','seller'];
+  const detail=['minYear','maxYear'].map(key=>filter(ctx,key,values)).join('');
+  const extras=Object.entries({...bikeFields,...(values.body==='bicycle'?{}:electricFields),color:bicycleLabels.color})
+    .map(([key,label])=>field(key,lang(ctx,label),values[key]||'')).join('');
+  return `<form class="panel filter-top" data-search-form method="get" action="${href(ctx,'/szukaj')}">
+    <span hidden data-catalog="${embed({bikes:ctx.catalog.bicycleMakes})}"></span><input type="hidden" data-filter-type value="bikes">
+    ${hidden('bikes','1')}${hidden('sort',sort)}<div class="field-grid">
+    ${choice(ctx,'bikeKind',t('Rodzaj roweru','Bicycle type'),bikeKinds,values.bikeKind||'')}
+    ${basic.map(key=>filter(ctx,key,values)).join('')}</div>
+    <details><summary>${t('Filtry zaawansowane','Advanced filters')}</summary><div class="field-grid">
+    ${choice(ctx,'body',t('Wspomaganie elektryczne','Electric assistance'),{bicycle:t('Nie','No'),e_bike:t('Tak','Yes')},values.body||'')}
+    ${detail}${extras}</div></details>${submit(t('Pokaż wyniki','Show results'),'search')}</form>`;
+}
 export async function vehicleCategoryPage(ctx,type) {
   ctx.catalog=await catalogFor(ctx);
+  if(type==='rowery') return bicycleDirectory(ctx);
   if(!Object.hasOwn(ctx.catalog.types,type)) missing();
   const title=typeName(ctx,type), all=ctx.t('Wszystkie ogłoszenia','All listings');
   const back=href(ctx,'/')+'#kategorie', destination=href(ctx,'/szukaj?'+new URLSearchParams({type}));
@@ -379,6 +410,7 @@ function categories(ctx) {
   const types=[...new Set([...vehicleCatalogOrder,...Object.keys(ctx.catalog.types)])].filter(type=>Object.hasOwn(ctx.catalog.types,type));
   return `<section class="market-section category-directory" id="kategorie" aria-label="${e(title)}">
     ${sectionHead(title,link(ctx,'/szukaj',t('Wszystkie ogłoszenia','All listings'),'text-link'))}
+    ${link(ctx,'/kategorie/rowery',t('Rowery','Bicycles'),'btn')}
     ${types.map(type=>vehicleCategory(ctx,type)).join('')}</section>`;
 }
 
@@ -504,11 +536,11 @@ export async function searchPage(ctx) {
   const title=partsMode?t('Części i akcesoria','Parts and accessories'):t('Pojazdy na sprzedaż','Vehicles for sale');
   const filtersAndSort=new URLSearchParams(result.values);
   if (result.sort!=='latest') filtersAndSort.set('sort',result.sort);
-  const tags=Object.entries(result.values).map(([key,value])=>`<a class="chip active-chip" href="${e(queryLink(ctx,filtersAndSort,{[key]:null,...(key==='make'?{model:null}:{})}))}" aria-label="${e(t('Usuń filtr','Remove filter')+' '+lang(ctx,filterFields[key]))}">${e(lang(ctx,filterFields[key]))} <strong>${e(options[key]||key==='type'?optionName(ctx,key,value,result.values.type):value)}</strong>${icon('close',15)}</a>`).join('');
+  const tags=Object.entries(result.values).map(([key,value])=>`<a class="chip active-chip" href="${e(queryLink(ctx,filtersAndSort,{[key]:null,...(key==='make'?{model:null}:{})}))}" aria-label="${e(t('Usuń filtr','Remove filter')+' '+lang(ctx,filterFields[key]||bicycleLabels[key]))}">${e(lang(ctx,filterFields[key]||bicycleLabels[key]))} <strong>${e(options[key]||key==='type'?optionName(ctx,key,value,result.values.type):value)}</strong>${icon('close',15)}</a>`).join('');
   const titleCount=(partsMode?t('Wyniki części','Part results'):t('Wyniki','Results'))+' · '+result.total;
   const unfiltered=!Object.keys(result.values).length;
   const sample=!ctx.demo&&!result.total&&unfiltered?await demoCarPreview(ctx):'';
-  const filters=partsMode?partsSearchForm(ctx,{values:result.values,sort:result.sort}):vehicleSearchForm(ctx,{values:result.values,sort:result.sort,open:params.get('filtry')==='1'});
+  const filters=result.values.bikes?bicycleSearchForm(ctx,result.values,result.sort):partsMode?partsSearchForm(ctx,{values:result.values,sort:result.sort}):vehicleSearchForm(ctx,{values:result.values,sort:result.sort,open:params.get('filtry')==='1'});
   const sort=`<form action="${href(ctx,'/szukaj')}" method="get" class="sort-form">${Object.entries(result.values).map(([key,value])=>hidden(key,value)).join('')}
     ${choice(ctx,'sort',t('Sortowanie','Sort by'),options.sort,result.sort,{placeholder:false,attributes:'data-sort'})}<noscript>${submit(t('Sortuj','Sort'))}</noscript></form>`;
   const compareName=t('Porównywarka','Compare');
@@ -519,8 +551,8 @@ export async function searchPage(ctx) {
   const loadMore=next?`<div class="search-more"><a class="btn" href="${e(next)}" data-search-more>${t('Pokaż więcej ogłoszeń','Show more listings')} ${icon('down',17)}</a>
     <p class="form-status" role="status" data-search-status></p></div>`:'';
   const listings=result.total?`<div data-search-results>${await cards(ctx,result.offers,current,true,resultsHeader)}${loadMore}</div>`:
-    resultsHeader()+empty(ctx,t('Brak wyników','No results'),unfiltered?t('Oferty pojawią się tutaj po zatwierdzeniu.','Listings will appear here after approval.'):
-      t('Zmień kryteria lub usuń część filtrów.','Change your criteria or remove some filters.'),unfiltered?'':link(ctx,'/szukaj',t('Wyczyść filtry','Clear filters'),'btn','close'),'search');
+    resultsHeader()+empty(ctx,t('Brak ogłoszeń spełniających wybrane kryteria','No listings match your criteria'),unfiltered?t('Oferty pojawią się tutaj po zatwierdzeniu.','Listings will appear here after approval.'):
+      t('Zmień kryteria lub usuń część filtrów.','Change your criteria or remove some filters.'),unfiltered?'':link(ctx,'/szukaj',t('Wyczyść filtry','Clear filters'),'btn','close')+link(ctx,'/sprzedaj?'+new URLSearchParams(result.values.bikes?{type:'other',body:result.values.body||'bicycle',bikeKind:result.values.bikeKind||''}:{type:result.values.type||'car',body:result.values.body||''}),t('Dodaj ogłoszenie','Add listing'),'btn'),'search');
   return {title,index:!params.size,body:wrap(pageHead(title)+
     `<div class="search-layout">${filters}<section class="search-main">${listings}${sample}</section></div>`)};
 }

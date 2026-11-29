@@ -1,3 +1,4 @@
+import { bikeKinds, bikeFields, electricFields } from './bicycles.js';
 import { after, changes, conflict, digest, fail, forbidden, id, integer, isId, isStaff, limitedBody, missing, now, numeric, parse, placeholders, requireStaff, requireUser, row, rows, run, slugify, stmt, text, truth } from './core.js';
 import { catalogFor, demoGalleries, featureKeys, options } from './data.js';
 import { cleanImage, maxUpload, objectImage, thumbLimit } from './images.js';
@@ -83,6 +84,10 @@ export async function validateListing(ctx, raw, strict = false) {
     battery:fuel==='electric'||fuel==='plugin'?numeric(raw.battery,1,300):null,
     range:fuel==='electric'||fuel==='plugin'?integer(raw.range,1,2000):null
   };
+  if(type==='other'&&['bicycle','e_bike'].includes(data.body)){
+    data.bikeKind=normalizeChoice(raw.bikeKind,bikeKinds);
+    for(const key of Object.keys({...bikeFields,...(data.body==='e_bike'?electricFields:{})})) data[key]=text(raw[key],80);
+  }
   if (strict) {
     const mandatory=[...required,...(profile.road?roadRequired:[]),...(profile.fuelRequired?['fuel']:[])];
     const fields=mandatory.filter(key=>data[key]===null||data[key]==='');
@@ -197,6 +202,20 @@ export async function search(ctx, params, settings = {}) {
   const conditions=["l.scope=?","l.status='published'","u.deleted_at IS NULL"];
   const args=[ctx.scope];
   conditions.push(robotics?"l.type='robot'":"l.type<>'robot'");
+  if(!robotics && params.get('bikes')==='1'){
+    values.bikes='1';
+    conditions.push("l.type='other' AND l.body IN ('bicycle','e_bike')");
+    const kind=params.get('bikeKind');
+    if(Object.hasOwn(bikeKinds,kind)){
+      values.bikeKind=kind;
+      const kinds=kind==='mtb'?['mtb','xc','trail','enduro','downhill','hardtail','full']:kind==='road'?['road','aero','endurance']:[kind];
+      conditions.push("json_extract(l.data,'$.bikeKind') IN ("+placeholders(kinds)+")");args.push(...kinds);
+    }
+    for(const key of Object.keys({...bikeFields,...electricFields,color:1})){
+      const value=text(params.get(key),80);
+      if(value){values[key]=value;conditions.push(`json_extract(l.data,'$.${key}')=? COLLATE NOCASE`);args.push(value);}
+    }
+  }
   if (machineryCategory) conditions.push("l.type IN ('farm','construction','forestry','garden','industrial','special')");
   if (yachtCategory) { conditions.push("l.type='marine_air'"); values.body||='motor_yacht'; }
   if(robotics) {
@@ -277,7 +296,12 @@ export async function createDraft(ctx, body) {
   const draftId=id();
   const at=now();
   const robotics=Boolean(ctx.robotics||body.market==='robotics'||body.type==='robot');
-  const defaults=robotics?robotDefaultData:defaultData;
+  const defaults=robotics?robotDefaultData:{...defaultData};
+  if(!robotics&&Object.hasOwn(options.type,body.type)){
+    defaults.type=body.type;
+    defaults.body=normalizeChoice(body.body,vehicleProfile(body.type,body.body).bodies);
+    if(body.type==='other'&&['bicycle','e_bike'].includes(defaults.body)) defaults.bikeKind=normalizeChoice(body.bikeKind,bikeKinds);
+  }
   await ctx.db.batch([
     stmt(ctx.db,`INSERT INTO listings(id,scope,user_id,client_key,type,data,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)
       ON CONFLICT(user_id,client_key) DO NOTHING`,draftId,ctx.scope,user.id,key,robotics?'robot':'',robotics?JSON.stringify(defaults):'{}',at,at),

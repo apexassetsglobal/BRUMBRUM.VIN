@@ -1,4 +1,5 @@
 // Model names use the same values as the listing and search fields.
+import { bikeModels } from './bicycles.js';
 export const vehicleModels = {
   car: {
     'Alfa Romeo':['Giulia','Giulietta','Stelvio','Tonale'],
@@ -249,7 +250,7 @@ export const vehicleModels = {
     Aixam:['City','Coupé','Crossline'],
     'Can-Am':['Spyder RT','Ryker'],
     Citroën:['Ami'],
-    Cube:['Stereo Hybrid 140','Reaction Hybrid'],
+    ...bikeModels,
     Ligier:['JS50','Myli'],
     Microcar:['Dué','M.Go'],
     Renault:['Twizy'],

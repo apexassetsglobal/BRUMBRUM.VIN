@@ -269,7 +269,7 @@ const rules = {
 // Mounted and towed implements use the tractor's power. Their listings have no engine fields.
 export const bodyFeatureOverrides={
   farm:Object.fromEntries(Object.keys(tractorImplements).map(key=>[key,rules.trailer])),
-  other:{tuk_tuk:offroad,cargo_tricycle:offroad}
+  other:{bicycle:accessory,e_bike:accessory,tuk_tuk:offroad,cargo_tricycle:offroad}
 };
 
 export function vehicleFeatures(type,body) {

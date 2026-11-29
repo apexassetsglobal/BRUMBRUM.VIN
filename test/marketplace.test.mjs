@@ -858,6 +858,13 @@ test('07 · combined filters, sorting, pagination, comparison and direct URLs',a
       for (const tile of type==='parts'?all:[...all,...variants]) {
         assert.ok(tile.filter,tile.url);
         const searchUrl=new URL(tile.url,base),query=searchUrl.searchParams;
+        if (type==='other' && searchUrl.pathname===prefix+'/kategorie/rowery') {
+          assert.ok(['','#electric'].includes(searchUrl.hash));
+          const catalog=await guest.go(searchUrl.pathname);
+          assert.match(catalog.result,/E-MTB/);
+          allFilters.add(tile.url);
+          continue;
+        }
         assert.equal(searchUrl.pathname,prefix+'/szukaj');
         assert.equal(query.get('type'),type);
         if (tile!==all[0]) assert.ok(query.get('body'),tile.url);
