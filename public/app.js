@@ -628,6 +628,85 @@ for (const form of $$('[data-search-form]')) {
     updateMakes();
   });
   make.addEventListener('change',updateModels);
+  // The visual picker uses the same select and catalogue as the regular search fields.
+  // Never create a separate list of searchable makes or submit a different filter.
+  const brandDialog=$('[data-brand-picker]',form);
+  const brandOpen=$('[data-brand-open]',form);
+  if (brandDialog&&brandOpen) {
+    const grid=$('[data-brand-grid]',brandDialog);
+    const alphabet=$('[data-brand-alphabet]',brandDialog);
+    const query=$('[data-brand-query]',brandDialog);
+    const status=$('[data-brand-status]',brandDialog);
+    const close=$('[data-brand-close]',brandDialog);
+    const tabs=$('[data-brand-tab]',brandDialog);
+    const popular=new Set(['Audi','BMW','Mercedes-Benz','Volkswagen','Toyota','Volvo','Ford','Porsche','Škoda','Tesla','Honda','Hyundai','Kia','Renault','Peugeot','Fiat','Opel','Ferrari','Lamborghini','BYD','Trek','Specialized','Giant','Cube','Kross','Romet']);
+    const collator=new Intl.Collator(lang||'pl',{sensitivity:'base',numeric:true});
+    const normalizeBrand=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l').toLowerCase();
+    let tab='popular',letter='';
+    const allNames=()=>Object.keys(makesForType()).sort(collator.compare);
+    function renderBrands() {
+      const names=allNames();
+      const term=normalizeBrand(query.value.trim());
+      const shown=names.filter(name=>(tab==='all'||popular.has(name))&&(!letter||normalizeBrand(name).startsWith(normalizeBrand(letter)))&&(!term||normalizeBrand(name).includes(term)));
+      grid.replaceChildren();
+      for (const name of shown) {
+        const card=document.createElement('button');
+        card.type='button';
+        card.className='brand-picker-card';
+        card.dataset.brand=name;
+        card.setAttribute('aria-label',name);
+        card.setAttribute('aria-pressed',String(make.value===name));
+        const symbol=document.createElement('span');
+        symbol.className='brand-picker-symbol';
+        symbol.textContent=name.split(/\s+|-/).map(word=>word[0]||'').join('').slice(0,3).toUpperCase();
+        symbol.setAttribute('aria-hidden','true');
+        const caption=document.createElement('strong');
+        caption.textContent=name;
+        card.append(symbol,caption);
+        card.addEventListener('click',()=>{
+          make.value=name;
+          make.dispatchEvent(new Event('change',{bubbles:true}));
+          syncMake();
+          brandDialog.close();
+          model.closest('label')?.querySelector('input')?.focus();
+        });
+        grid.append(card);
+      }
+      alphabet.replaceChildren();
+      if (tab==='all') {
+        const letters=[...new Set(names.map(name=>normalizeBrand(name)[0]?.toUpperCase()).filter(Boolean))].sort(collator.compare);
+        for (const char of letters) {
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=char;
+          button.className='brand-picker-letter';
+          button.setAttribute('aria-pressed',String(letter===char));
+          button.addEventListener('click',()=>{letter=letter===char?'':char;renderBrands();});
+          alphabet.append(button);
+        }
+      }
+      status.textContent=shown.length? t('Marki: ','Brands: ')+shown.length:t('Brak marek dla wybranych kryteriów.','No brands match the selection.');
+    }
+    brandOpen.addEventListener('click',()=>{
+      if (!allNames().length) return;
+      tab='popular';letter='';query.value='';
+      tabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.brandTab===tab)));
+      renderBrands();
+      brandDialog.showModal();
+      query.focus();
+    });
+    close.addEventListener('click',()=>brandDialog.close());
+    brandDialog.addEventListener('click',event=>{if(event.target===brandDialog)brandDialog.close();});
+    query.addEventListener('input',()=>{letter='';renderBrands();});
+    tabs.forEach(button=>button.addEventListener('click',()=>{
+      tab=button.dataset.brandTab;
+      letter='';
+      tabs.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      renderBrands();
+    }));
+    type.addEventListener('change',()=>{if(brandDialog.open)renderBrands();});
+  }
+
   const shortcuts=$$('[data-filter-shortcut]',form);
   for (const shortcut of shortcuts) {
     const control=form.elements.namedItem(shortcut.dataset.filterShortcut);
