@@ -668,7 +668,8 @@ for (const form of $$('[data-search-form]')) {
           make.dispatchEvent(new Event('change',{bubbles:true}));
           syncMake();
           brandDialog.close();
-          model.closest('label')?.querySelector('input')?.focus();
+          const params=new URLSearchParams({type:type.value.split(':')[0]||'car',brand:name});
+          window.location.assign(localPath('/marka?'+params));
         });
         grid.append(card);
       }
