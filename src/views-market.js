@@ -361,6 +361,36 @@ function vehicleCategory(ctx,type) {
   </section>`;
 }
 
+export async function brandPage(ctx,brand) {
+  ctx.catalog=await catalogFor(ctx);
+  const type=ctx.url.searchParams.get('type')||'car';
+  const makes=ctx.catalog.makesByType[type]||{};
+  if (!Object.hasOwn(makes,brand)) missing();
+  const models=makes[brand];
+  const searchParams=new URLSearchParams({type,make:brand});
+  const searchUrl=href(ctx,'/szukaj?'+searchParams);
+  const modelLinks=models.map(model=>{
+    const params=new URLSearchParams({type,make:brand,model});
+    return `<a class="brand-model-link" href="${e(href(ctx,'/szukaj?'+params))}">${e(model)} ${icon('arrow',15)}</a>`;
+  }).join('');
+  const partnerParams=new URLSearchParams({brand,source:'brand-partnership'});
+  const contact=href(ctx,'/kontakt?'+partnerParams);
+  return {title:brand,index:false,body:wrap(`
+    <nav><a class="text-link" href="${e(searchUrl)}">${icon('back',17)} ${ctx.t('Wyniki marki','Brand listings')}</a></nav>
+    <section class="brand-profile-head">
+      <div class="brand-profile-square" aria-label="${e(ctx.t('Siedziba producenta — zdjęcie w przygotowaniu','Manufacturer headquarters — image pending'))}">${icon('building',36)}</div>
+      <div class="brand-profile-intro"><h1>${e(brand)}</h1><p>${ctx.t('Katalog modeli i ogłoszeń BRUMBRUM.VIN','Models and listings on BRUMBRUM.VIN')}</p></div>
+    </section>
+    <div class="brand-profile-actions">
+      <a class="btn" href="#brand-models">${icon('grid',18)} ${ctx.t('Modele','Models')}</a>
+      <a class="btn" href="${e(searchUrl)}">${icon('search',18)} ${ctx.t('Ogłoszenia','Listings')}</a>
+      <a class="btn" href="${e(contact)}">${icon('message',18)} ${ctx.t('Zostań partnerem marki','Become a brand partner')}</a>
+    </div>
+    <p class="brand-profile-note">${ctx.t('Zgłoszenie współpracy jest kierowane do BRUMBRUM.VIN. Nie oznacza autoryzacji producenta. Oficjalna strona i zdjęcie siedziby pojawią się po weryfikacji danych marki.','Partnership enquiries go to BRUMBRUM.VIN and do not grant manufacturer authorisation. Official links and headquarters photos will be added after verification.')}</p>
+    <section id="brand-models"><h2>${ctx.t('Modele','Models')} ${e(brand)}</h2><div class="brand-model-grid">${modelLinks||`<p>${ctx.t('Brak modeli w katalogu','No models in catalogue')}</p>`}</div></section>
+  `,'brand-profile-page')};
+}
+
 export async function vehicleCategoryPage(ctx,type) {
   ctx.catalog=await catalogFor(ctx);
   if(!Object.hasOwn(ctx.catalog.types,type)) missing();
