@@ -806,9 +806,9 @@ function robotNav(ctx) {
 
 function projectLinks(ctx) {
   return `<div class="project-family"><h2>${ctx.t('Nasze projekty','Our projects')}</h2><div>
-    <a href="https://all4rent.app" rel="noopener">ALL4RENT</a>
+    <a href="https://all4rent.app" rel="noopener">ALL4RENT.APP</a>
     <a href="${ctx.prefix||'/'}"${!ctx.robotics?' aria-current="page"':''}>BRUMBRUM.VIN</a>
-    <a href="${ctx.prefix}/roboty"${ctx.robotics?' aria-current="page"':''}>${ctx.t('Roboty i automatyka','Robots & automation')}</a>
+    <a href="${ctx.prefix}/roboty"${ctx.robotics?' aria-current="page"':''}>${ctx.t('ROBOTY I AUTOMATYKA','ROBOTS & AUTOMATION')}</a>
   </div></div>`;
 }
 
