@@ -132,6 +132,10 @@ async function page(ctx) {
   if (/^\/(uslugi|moje-uslugi|moderacja-uslug)(\/|$)/.test(path))return servicePage(ctx);
   if (path==='/') return market.home(ctx);
   if (path==='/szukaj') return market.searchPage(ctx);
+  if (path==='/marka') {
+    const brand=ctx.url.searchParams.get('brand')||'';
+    return market.brandPage(ctx,brand);
+  }
   if (path==='/rolki') return reelsPage(ctx);
   if (path==='/salon') return redirect(href(ctx,'/szukaj'));
   if (path==='/ulubione') return market.favoritesPage(ctx);
