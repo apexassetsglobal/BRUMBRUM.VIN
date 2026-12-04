@@ -651,3 +651,32 @@ html[data-market="robotics"] .robot-app :is(.btn,.icon-button)>.ui-icon {
   .robot-empty-results-actions{width:100%}
   .robot-empty-results-actions>.btn{width:100%;min-width:0}
 }
+
+
+/* 2026-12-04 — desktop hero: center copy next to robots */
+@media(min-width:900px){
+  .robot-hero{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(28px,4vw,72px);
+  }
+  .robot-hero-copy{
+    width:min(100%,620px);
+    justify-self:center;
+    text-align:center;
+    padding-inline:clamp(10px,2vw,28px);
+  }
+  .robot-hero-copy h1,
+  .robot-hero-copy>p{
+    text-align:center;
+  }
+  .robot-hero-cta{
+    margin-inline:auto;
+  }
+  .robot-hero-links{
+    justify-content:center;
+  }
+  .robot-hero-art{
+    width:min(100%,720px);
+    justify-self:center;
+  }
+}
