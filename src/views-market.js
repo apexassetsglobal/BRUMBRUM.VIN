@@ -134,8 +134,8 @@ function filter(ctx,key,values={}) {
     const names=Object.keys(makes);
     if (value&&!Object.hasOwn(makes,value)) names.push(value);
     const available=names.length>0;
-    return choice(ctx,key,t('Marki','Brand'),inOptions(names),value,{placeholder:available?hint:t('Brak marek na liście','No brands listed'),
-      attributes:'data-filter-make'+(available?'':' disabled')});
+    return `<div class="brand-picker-field">${choice(ctx,key,t('Marki','Brand'),inOptions(names),value,{placeholder:available?hint:t('Brak marek na liście','No brands listed'),
+      attributes:'data-filter-make'+(available?'':' disabled')} )}<button type="button" class="brand-picker-open" data-brand-open aria-label="${e(t('Otwórz katalog marek','Open brand catalogue'))}" title="${e(t('Wybierz markę z katalogu','Choose brand from catalogue'))}">${icon('grid',19)}</button></div>`;
   }
   if (key==='model') {
     const make=values.make;
@@ -188,6 +188,16 @@ function vehicleSearchForm(ctx,{home=false,values={},sort='',open=false}={}) {
   const label=home?t('Wyszukiwarka pojazdów','Vehicle search'):t('Filtry ogłoszeń','Listing filters');
   return `<form class="${home?'quick-search':'filter-top panel'}"${home?' id="filtry-pojazdow"':''} data-search-form action="${href(ctx,'/szukaj')}" method="get" aria-label="${label}">
     ${catalogData(ctx)}${sort?hidden('sort',sort):''}${main}
+    <dialog class="brand-picker" data-brand-picker aria-label="${e(t('Wybierz markę','Choose a brand'))}">
+      <div class="brand-picker-head"><h2>${e(t('Wybierz markę','Choose a brand'))}</h2><button type="button" class="icon-button" data-brand-close aria-label="${e(t('Zamknij','Close'))}">${icon('close',20)}</button></div>
+      <div class="brand-picker-tabs" role="group" aria-label="${e(t('Widok marek','Brand view'))}">
+        <button type="button" data-brand-tab="popular" aria-pressed="true">${e(t('Popularne','Popular'))}</button>
+        <button type="button" data-brand-tab="all" aria-pressed="false">${e(t('Wszystkie marki','All brands'))}</button>
+      </div>
+      <label class="brand-picker-query">${e(t('Szukaj marki','Find brand'))}<input type="search" data-brand-query autocomplete="off" placeholder="${e(t('Wpisz nazwę marki','Type a brand name'))}"></label>
+      <div class="brand-picker-content"><div class="brand-picker-grid" data-brand-grid></div><nav class="brand-picker-alphabet" data-brand-alphabet aria-label="${e(t('Indeks alfabetyczny','Alphabetical index'))}"></nav></div>
+      <p class="brand-picker-status" data-brand-status role="status"></p>
+    </dialog>
     <section class="filter-advanced" id="filter-advanced" aria-labelledby="filter-advanced-title" data-filter-panel${home?' data-filter-inline':''}${open?' data-filter-open':''}>
       ${home?vehicleQuickFilters(ctx):`<div class="filter-head"><h2 id="filter-advanced-title">${filterTitle}</h2><button class="icon-button filter-close" data-filter-close type="button" aria-label="${t('Zamknij filtry','Close filters')}">${icon('close')}</button></div>`}
       <div class="filter-extra-fields">${fields(advancedSearchFields)}</div>
