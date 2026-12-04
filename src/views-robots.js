@@ -184,6 +184,20 @@ function searchForm(ctx,params,compact=false,action='/szukaj') {
   </form>`;
 }
 
+function robotEmptyResults(ctx) {
+  const t=ctx.t;
+  return `<section class="robot-empty-results" aria-labelledby="robot-empty-results-title">
+    <span class="robot-empty-results-icon">${icon('grid',34)}</span>
+    <div class="robot-empty-results-copy"><h2 id="robot-empty-results-title">${t('Brak ogłoszeń tego typu','No listings of this type')}</h2>
+      <p>${t('Dodaj pierwsze ogłoszenie albo dołącz do programu partnerskiego i zarabiaj na pozyskiwaniu nowych sprzedawców i klientów.','Add the first listing or join the partner programme and earn by referring new sellers and customers.')}</p></div>
+    <div class="robot-empty-results-actions">
+      ${link(ctx,'/sprzedaj',t('Wystaw sprzęt','List equipment'),'btn primary','plus')}
+      <a class="btn robot-outline" href="${e((ctx.prefix||'')+'/kontakt?temat=program-partnerski')}">${icon('star',20)}${t('Program partnerski','Partner programme')}</a>
+    </div>
+    <small>${t('Program partnerski jest obsługiwany przez BRUMBRUM.VIN. Rozliczenia i tracking poleceń wymagają aktywnego modułu partnerskiego na produkcji.','The partner programme is operated by BRUMBRUM.VIN. Referral tracking and payouts require the production partner module to be active.')}</small>
+  </section>`;
+}
+
 export async function searchPage(ctx) {
   const t=ctx.t,params=ctx.url.searchParams;
   const result=await search(ctx,params,{robotics:true,limit:12});
@@ -195,8 +209,8 @@ export async function searchPage(ctx) {
     return `<a class="${p===result.page?'is-active':''}" href="${e(href(ctx,'/szukaj?'+query))}"${p===result.page?' aria-current="page"':''}>${p}</a>`;
   }).join('')}</nav>`:'';
   return {title,index:false,body:shell(pageHead(title,`${result.total} ${t('prawdziwych ogłoszeń','real listings')}`,link(ctx,'/sprzedaj',t('Wystaw sprzęt','List equipment'),'btn primary','plus'))+
-    searchForm(ctx,params)+(result.total?`<section class="robot-market-section">${await cards(ctx,result.offers)}${pagination}</section>`:'')+
-      demoSection(ctx,listRobotDemos(params),{allPath:demoPath(params),realEmpty:!result.total}))};
+    searchForm(ctx,params)+(result.total?`<section class="robot-market-section">${await cards(ctx,result.offers)}${pagination}</section>`:robotEmptyResults(ctx))+
+      demoSection(ctx,listRobotDemos(params),{allPath:demoPath(params),realEmpty:false}))};
 }
 
 export async function favoritesPage(ctx) {
