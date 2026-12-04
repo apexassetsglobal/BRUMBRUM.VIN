@@ -1,3 +1,4 @@
+import { bikeKinds, bikeFields, electricFields } from './bicycles.js';
 import { manageReels } from './views-reels.js';
 import { cleanReturn, emailOf, id, isStaff, row, truth, withAuthReturn } from './core.js';
 import { mailReady } from './accounts.js';
@@ -344,7 +345,7 @@ export function sellStart(ctx) {
   const t=ctx.t;
   return {title:t('Sprzedaj pojazd','Sell a vehicle'),body:wrap(`<div class="sell-start panel"><span class="mini-icon">${icon('listing',30)}</span><h1>${t('Sprzedaj pojazd','Sell a vehicle')}</h1>
     <p>${t('Wypełnij dane, dodaj zdjęcia i prześlij ogłoszenie. Publikacja podstawowej oferty jest bezpłatna.','Enter vehicle details, add photos and submit your listing. Basic listings are free.')}</p>
-    ${apiForm('/listings',keyInput()+submit(t('Rozpocznij ogłoszenie','Start a listing'),'plus'))}
+    ${apiForm('/listings',keyInput()+['type','body','bikeKind'].map(key=>hidden(key,ctx.url.searchParams.get(key)||'')).join('')+submit(t('Rozpocznij ogłoszenie','Start a listing'),'plus'))}
     ${link(ctx,'/moje-ogloszenia',t('Wróć do swoich szkiców','Return to your drafts'),'text-link','back')}</div>`)};
 }
 
@@ -372,6 +373,9 @@ export async function wizard(ctx,offer,state) {
     ${Object.entries(list).map(([key,pair])=>check('equip-'+key,lang(ctx,pair),d.equipment?.includes(key))).join('')}</div></fieldset>`).join('');
   const steps=[
     `<div class="field-grid">${S('type',t('Rodzaj pojazdu','Vehicle type'),catalog.types,true)}${makeField}${modelField}
+    ${showFor('bike',S('bikeKind',t('Rodzaj roweru','Bicycle type'),bikeKinds))}
+    ${Object.entries(bikeFields).map(([key,label])=>showFor('bike',F(key,lang(ctx,label)))).join('')}
+    ${Object.entries(electricFields).map(([key,label])=>showFor('ebike',F(key,lang(ctx,label)))).join('')}
     ${F('variant',t('Wersja','Trim'),false,'maxlength="95"')}${N('year',t('Rok produkcji','Model year'),true,1886,yr)}
     ${S('condition',t('Stan','Condition'),options.condition,true)}${showFor('motor',N('mileage',t('Przebieg (km)','Mileage (km)'),true,0,20000000))}
     ${showFor('hours',N('hours',t('Motogodziny','Operating hours'),false,0,1000000,true))}
@@ -469,7 +473,7 @@ export async function wizard(ctx,offer,state) {
       data-photos="${embed(state.photos)}" data-spin="${embed(state.spin)}" data-spin-min="${spinLimits.min}" data-spin-max="${spinLimits.max}"
       data-smart-camera="${embed(state.smartCamera||{})}"
       data-photo-details="${embed(d.photoDetails||{})}" data-photo-detail-options="${embed(Object.entries(photoDetailLabels).map(([key,words])=>[key,t(...words)]))}"
-      data-video="${e(state.video)}" data-video-limit="${videoLimit}" data-vehicle-catalog="${embed(catalog.makesByType)}" data-vehicle-profiles="${embed(profiles)}">
+      data-video="${e(state.video)}" data-video-limit="${videoLimit}" data-vehicle-catalog="${embed({...catalog.makesByType,bikes:catalog.bicycleMakes})}" data-vehicle-profiles="${embed(profiles)}">
       <div class="wizard-steps" aria-label="${t('Kroki formularza','Form steps')}">${stepNames.map((name,i)=>`<button type="button" data-step-to="${i+1}" data-button-finish-action="step"${state.step===i+1?' aria-current="step"':''}><span>${i+1}</span><strong>${e(name)}</strong></button>`).join('')}</div>
       <div class="wizard-body">${steps.map((html,i)=>`<section data-step-body="${i+1}" ${i+1===state.step?'':'hidden'}><div class="section-head"><div><h2>${e(stepNames[i])}</h2>${i<4?`<p>${t('Pola z gwiazdką są wymagane do publikacji.','Fields marked with an asterisk are required to publish.')}</p>`:''}</div></div>${html}</section>`).join('')}</div>
       <div class="wizard-footer"><button class="btn" type="button" data-step-back data-button-finish-action>${icon('back',17)}${buttonEmbroideryLabel(t('Wstecz','Back'))}</button><div class="inline">

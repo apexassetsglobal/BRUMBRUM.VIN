@@ -615,14 +615,25 @@ for (const form of $$('[data-search-form]')) {
     const hint=body.options[0].text;
     body.replaceChildren(new Option(hint,''),...choices.map(([value,label])=>new Option(label,value)));
   }
+  function updateSearchFields(){
+    const selected=type.value.split(':')[0];
+    for(const group of $$('[data-search-types]',form)){
+      group.hidden=!group.dataset.searchTypes.split(' ').includes(selected);
+      const control=group.querySelector('select,input');
+      control.disabled=group.hidden;
+      if(group.hidden) control.value='';
+    }
+  }
+  updateSearchFields();
   type.addEventListener('change',()=>{
+    updateSearchFields();
     updateBodies();
     updateMakes();
   });
   body?.addEventListener('change',()=>{
     if (type.value==='trailer:semi_trailer') return;
     const activeType=type.value.split(':')[0];
-    const match=Object.keys(catalog).find(category=>category.endsWith(':'+body.value));
+    const match=Object.keys(catalog).find(category=>category===activeType+':'+body.value);
     type.value=match||activeType;
     if (match) updateBodies();
     updateMakes();
@@ -1915,6 +1926,7 @@ if (wizard) {
     const profile=baseProfile.overrides?.[bodySelect.value]??baseProfile;
     const fuel=fuelSelect.value;
     const enabled={
+      bike:typeSelect.value==='other'&&['bicycle','e_bike'].includes(bodySelect.value),ebike:typeSelect.value==='other'&&bodySelect.value==='e_bike',
       motor:profile.motorized,engine:profile.motorized&&fuel!=='electric',electric:profile.motorized&&['electric','plugin'].includes(fuel),
       doors:profile.doors,hours:profile.hours,trailer:typeSelect.value==='trailer'
     };
@@ -1982,17 +1994,21 @@ if (wizard) {
   const makeList=$('#make-options',wizard);
   const modelList=$('#model-options',wizard);
   const catalog=parse(wizard.dataset.vehicleCatalog,{});
-  const makesForType=()=>Object.hasOwn(catalog,typeSelect.value)?catalog[typeSelect.value]:{};
+  const makesForType=()=>typeSelect.value==='other'&&['bicycle','e_bike'].includes(bodySelect.value)?catalog.bikes:
+    Object.hasOwn(catalog,typeSelect.value)?catalog[typeSelect.value]:{};
   function updateModelSuggestions() {
     const makes=makesForType();
     const models=Object.hasOwn(makes,make.value)?makes[make.value]:[];
     modelList.replaceChildren(...models.map(name=>new Option('',name)));
     return models;
   }
-  typeSelect.addEventListener('change',()=>{
+  function refreshWizardCatalogue(){
     makeList.replaceChildren(...Object.keys(makesForType()).map(name=>new Option('',name)));
     updateModelSuggestions();
-  });
+  }
+  typeSelect.addEventListener('change',refreshWizardCatalogue);
+  bodySelect.addEventListener('change',refreshWizardCatalogue);
+  refreshWizardCatalogue();
   let lastMake=make.value;
   make.addEventListener('change',()=>{
     const available=updateModelSuggestions();
