@@ -607,3 +607,47 @@ html[data-market="robotics"] .robot-app :is(.btn,.icon-button)>.ui-icon {
   .robot-nav-link{grid-template-rows:36px 17px;min-height:59px;gap:2px}
   .robot-nav-link>span{height:17px;line-height:17px;font-size:12px}
 }
+
+
+/* 2026-12-04 — refine empty states, tablet centering and incomplete catalogue rows */
+.robot-empty-results{
+  margin-top:18px;padding:26px 20px;display:grid;justify-items:center;gap:12px;
+  border:1px solid #d5e9f4;border-radius:20px;background:#fcfeff;box-shadow:0 4px 18px #173a6608;text-align:center
+}
+.robot-empty-results-icon{
+  display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#eefaff;color:#0674e8
+}
+.robot-empty-results-icon>.ui-icon{width:38px;height:38px}
+.robot-empty-results-copy{max-width:760px}
+.robot-empty-results-copy h2{margin:0 0 7px;font-size:23px}
+.robot-empty-results-copy p{margin:0;color:#5d7186;font-size:14px;line-height:1.55}
+.robot-empty-results-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:3px}
+.robot-empty-results-actions>.btn{min-width:190px}
+.robot-empty-results>small{max-width:760px;color:#7a8a99;font-size:12px;line-height:1.45}
+.robot-type-grid{
+  display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px
+}
+.robot-type-card{
+  flex:0 0 calc((100% - 40px)/5);width:calc((100% - 40px)/5)
+}
+@media(max-width:1180px){
+  .robot-type-card{flex-basis:calc((100% - 30px)/4);width:calc((100% - 30px)/4)}
+}
+@media(min-width:700px) and (max-width:1180px){
+  .robot-search-main>.btn{
+    grid-column:1/-1;justify-self:center;width:min(100%,440px);min-width:0
+  }
+  .robot-footer-inner{text-align:center}
+  .robot-footer .project-family{justify-self:center;text-align:center}
+  .robot-footer .project-family>div{justify-content:center}
+  .robot-footer-inner>small{justify-self:center}
+}
+@media(max-width:760px){
+  .robot-type-grid{gap:8px}
+  .robot-type-card{flex-basis:calc((100% - 8px)/2);width:calc((100% - 8px)/2)}
+}
+@media(max-width:420px){
+  .robot-empty-results{padding:22px 14px}
+  .robot-empty-results-actions{width:100%}
+  .robot-empty-results-actions>.btn{width:100%;min-width:0}
+}
