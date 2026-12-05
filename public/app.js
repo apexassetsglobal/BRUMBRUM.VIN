@@ -636,6 +636,7 @@ for (const form of $$('[data-search-form]')) {
     const grid=$('[data-brand-grid]',brandDialog);
     const alphabet=$('[data-brand-alphabet]',brandDialog);
     const query=$('[data-brand-query]',brandDialog);
+    const category=$('[data-brand-category]',brandDialog);
     const status=$('[data-brand-status]',brandDialog);
     const close=$('[data-brand-close]',brandDialog);
     const tabs=$('[data-brand-tab]',brandDialog);
@@ -643,11 +644,12 @@ for (const form of $$('[data-search-form]')) {
     const collator=new Intl.Collator(lang||'pl',{sensitivity:'base',numeric:true});
     const normalizeBrand=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l').toLowerCase();
     let tab='popular',letter='';
-    const allNames=()=>Object.keys(makesForType()).sort(collator.compare);
+    const allNames=()=>Object.keys(catalog[category.value]||{}).sort(collator.compare);
     function renderBrands() {
       const names=allNames();
       const term=normalizeBrand(query.value.trim());
       const shown=names.filter(name=>(tab==='all'||popular.has(name))&&(!letter||normalizeBrand(name).startsWith(normalizeBrand(letter)))&&(!term||normalizeBrand(name).includes(term)));
+      if(tab==='popular'&&!shown.length){tab='all';tabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.brandTab===tab)));return renderBrands();}
       grid.replaceChildren();
       for (const name of shown) {
         const card=document.createElement('button');
@@ -664,11 +666,13 @@ for (const form of $$('[data-search-form]')) {
         caption.textContent=name;
         card.append(symbol,caption);
         card.addEventListener('click',()=>{
+          type.value=category.value;
+          type.dispatchEvent(new Event('change',{bubbles:true}));
           make.value=name;
           make.dispatchEvent(new Event('change',{bubbles:true}));
           syncMake();
           brandDialog.close();
-          const params=new URLSearchParams({type:type.value.split(':')[0]||'car',brand:name});
+          const params=new URLSearchParams({type:category.value,brand:name});
           window.location.assign(localPath('/marka?'+params));
         });
         grid.append(card);
@@ -689,7 +693,7 @@ for (const form of $$('[data-search-form]')) {
       status.textContent=shown.length? t('Marki: ','Brands: ')+shown.length:t('Brak marek dla wybranych kryteriów.','No brands match the selection.');
     }
     brandOpen.addEventListener('click',()=>{
-      if (!allNames().length) return;
+      category.value=Object.hasOwn(catalog,type.value)?type.value:'car';
       tab='popular';letter='';query.value='';
       tabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.brandTab===tab)));
       renderBrands();
@@ -699,6 +703,7 @@ for (const form of $$('[data-search-form]')) {
     close.addEventListener('click',()=>brandDialog.close());
     brandDialog.addEventListener('click',event=>{if(event.target===brandDialog)brandDialog.close();});
     query.addEventListener('input',()=>{letter='';renderBrands();});
+    category.addEventListener('change',()=>{letter='';renderBrands();});
     tabs.forEach(button=>button.addEventListener('click',()=>{
       tab=button.dataset.brandTab;
       letter='';
