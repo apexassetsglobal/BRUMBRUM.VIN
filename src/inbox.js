@@ -145,7 +145,7 @@ export async function contacts(ctx,body) {
   if (text(body.website) || name.length<2 || !isEmail(email) || message.length<10) fail(422,'Podaj imię, e-mail i treść zapytania.','Enter your name, email and enquiry.');
   const key=id();
   await run(ctx.db,'INSERT INTO contacts(id,scope,user_id,kind,name,email,body,created_at) VALUES(?,?,?,?,?,?,?,?)',
-    key,ctx.scope,user.id,body.kind==='ad'?'ad':'support',name,email,message,now());
+    key,ctx.scope,user.id,body.kind==='ad'?'ad':body.kind==='brand_partner'?'brand_partner':'support',name,email,message,now());
   return key;
 }
 
