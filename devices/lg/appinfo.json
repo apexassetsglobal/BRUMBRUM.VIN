@@ -1,0 +1,9 @@
+{
+  "id": "vin.brumbrum.tv",
+  "version": "1.0.0",
+  "vendor": "BRUMBRUM.VIN",
+  "type": "web",
+  "main": "index.html",
+  "title": "BRUMBRUM.VIN",
+  "icon": "icon.png"
+}
