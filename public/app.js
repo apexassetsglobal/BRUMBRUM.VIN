@@ -641,6 +641,7 @@ for (const form of $$('[data-search-form]')) {
     const close=$('[data-brand-close]',brandDialog);
     const tabs=$('[data-brand-tab]',brandDialog);
     const popular=new Set(['Audi','BMW','Mercedes-Benz','Volkswagen','Toyota','Volvo','Ford','Porsche','Škoda','Tesla','Honda','Hyundai','Kia','Renault','Peugeot','Fiat','Opel','Ferrari','Lamborghini','BYD','MG','Omoda','Jaecoo','Leapmotor','XPeng','NIO','Zeekr','Geely','Chery','Dongfeng','Changan','Deepal','GWM','Hongqi','Denza','Trek','Specialized','Giant','Cube','Kross','Romet']);
+    const brandLogoFiles={"Audi":"audi","BMW":"bmw","Volkswagen":"volkswagen","Toyota":"toyota","Porsche":"porsche","Ford":"ford","Tesla":"tesla","Volvo":"volvo","Honda":"honda","Hyundai":"hyundai","Kia":"kia","Ferrari":"ferrari","Lamborghini":"lamborghini","Renault":"renault","Peugeot":"peugeot","Opel":"opel","Škoda":"skoda","Nissan":"nissan"};
     const collator=new Intl.Collator(lang||'pl',{sensitivity:'base',numeric:true});
     const normalizeBrand=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l').toLowerCase();
     let tab='popular',letter='';
@@ -660,7 +661,19 @@ for (const form of $$('[data-search-form]')) {
         card.setAttribute('aria-pressed',String(make.value===name));
         const symbol=document.createElement('span');
         symbol.className='brand-picker-symbol';
-        symbol.textContent=name.split(/\s+|-/).map(word=>word[0]||'').join('').slice(0,3).toUpperCase();
+        const logoFile=brandLogoFiles[name];
+        if (logoFile) {
+          const image=document.createElement('img');
+          image.src='/assets/manufacturer-logos/'+logoFile+'.svg';
+          image.alt='';
+          image.loading='lazy';
+          image.decoding='async';
+          symbol.append(image);
+        } else {
+          // No invented or blurry emblems. Use the manufacturer name as a crisp wordmark.
+          symbol.classList.add('brand-picker-wordmark');
+          symbol.textContent=name;
+        }
         symbol.setAttribute('aria-hidden','true');
         const caption=document.createElement('strong');
         caption.textContent=name;
