@@ -665,7 +665,7 @@ test('05 · full preview, moderation submission and public visibility',async()=>
   assert.match(tvHome,/SMART TV/);
   assert.match(tvHome,/Samochody/);
   assert.match(tvHome,/Toyota Corolla/);
-  assert.match(tvHome,/tv\.js\?v=2/);
+  assert.match(tvHome,/tv\.js\?v=3/);
   const tvReels=(await browser().go('/tv?widok=rolki&make=Toyota')).result;
   assert.match(tvReels,/data-tv-reel-feed/);
   assert.match(tvReels,/data-tv-slide/);
@@ -678,7 +678,7 @@ test('05 · full preview, moderation submission and public visibility',async()=>
   assert.match(tvDetail,/data-gallery-image/);
   assert.match(tvDetail,/Pokaż na telefonie/);
   assert.match(tvDetail,/Zapisz ogłoszenie/);
-  assert.match(tvDetail,new RegExp('data-qr-url="http://[^\\"]*'+result.slug+'"'));
+  assert.ok(tvDetail.includes('data-qr-url="https://brumbrum.vin/oferta/'+result.slug+'"'));
   const messagePath='/tv/oferta/'+result.slug+'/wiadomosc';
   const guestMessage=await browser().go(messagePath,{code:303});
   assert.match(guestMessage.headers.get('location'),/\/zaloguj\?dalej=/);
