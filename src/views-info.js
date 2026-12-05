@@ -190,15 +190,15 @@ export function info(ctx,kind) {
     const supportEmail=!ad&&!ctx.demo&&isEmail(operatorEmail)?`<p class="enquiry-help">${t('Nie masz dostępu do konta?','Can’t access your account?')}
       <a class="text-link" href="mailto:${e(operatorEmail)}">${t('Napisz do obsługi e-mailem','Email support')}</a></p>`:'';
     const requestedBrand=(ctx.url.searchParams.get('source')==='brand-partnership'?ctx.url.searchParams.get('brand')||'':'').slice(0,90);
-    const brandMessage=requestedBrand?'Zgłoszenie współpracy z marką: '+requestedBrand+'\\nRodzaj współpracy (przedstawiciel / dealer / reklama): \\nOpis firmy i propozycja: ': '';
-    const enquiry=ctx.user?apiForm('/contact',hidden('kind',ad?'ad':'support')+
+    const brandMessage=requestedBrand?['Zgłoszenie współpracy z marką: '+requestedBrand,'Rodzaj współpracy (przedstawiciel / dealer / reklama): ','Nazwa firmy i NIP: ','Opis działalności i oferowanych produktów: ','Region działania: ','Propozycja współpracy: '].join('\n'):'';
+    const enquiry=ctx.user?apiForm('/contact',hidden('kind',ad?'ad':requestedBrand?'brand_partner':'support')+
       `<div class="field-grid">${field('name',t('Imię i nazwisko lub firma','Name or company'),ctx.user.name,{required:true,attributes:'minlength="2" maxlength="90" autocomplete="name"'})}
       ${field('email',t('Adres e-mail','Email address'),ctx.user.email,{type:'email',required:true,attributes:'maxlength="254" autocomplete="email"'})}</div>
       <label class="trap" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>`+
       area('body',t('Treść zapytania','Your enquiry'),brandMessage,{required:true,attributes:'minlength="10" maxlength="5000"'})+
       submit(t('Wyślij zapytanie','Send enquiry'),'arrow'),{success:t('Zapytanie zapisano.','Your enquiry has been saved.'),go:'reset-form'}):
       enquiryAccess(ctx,ctx.url.pathname+ctx.url.search)+supportEmail;
-    body=(ad?custom(ctx,'ads'):'')+panel(subject,`<p>${intro}</p>${enquiry}`);
+    body=(ad?custom(ctx,'ads'):'')+panel(requestedBrand?t('Współpraca z marką: ','Brand partnership: ')+e(requestedBrand):subject,`<p>${requestedBrand?t('Zgłoszenie trafi do administratora BRUMBRUM.VIN. Nie oznacza autoryzacji producenta.','Your enquiry goes to BRUMBRUM.VIN administrators, not the manufacturer.'):intro}</p>${enquiry}`);
   } else if (kind==='cookies') {
     body=panel(t('Niezbędne ustawienia','Essential settings'),`<p>${t('Sesja logowania oraz język korzystają z plików cookies. W tej przeglądarce zapisywane są motyw, porównanie i ulubione gościa.','Sign-in sessions and language use cookies. This browser stores your theme, comparison and guest favorites.')}</p>
       <p>${t('Pomiar banerów zapisuje dzienne sumy wyświetleń i kliknięć bez cookies ani identyfikatorów odwiedzających.','Banner measurement stores daily totals of views and clicks without cookies or visitor identifiers.')}</p>
