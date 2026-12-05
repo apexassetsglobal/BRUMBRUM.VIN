@@ -108,7 +108,7 @@ export async function adminPage(ctx,data) {
       ${area(key+'_pl',title+' · PL',ctx.brand[key+'_pl'],{attributes:'maxlength="15000"'})}${area(key+'_en',title+' · EN',ctx.brand[key+'_en'],{attributes:'maxlength="15000"'})}</div></details>`).join('')+
       reasonField(ctx)+submit(t('Zapisz treści','Save content'),'check'),{reload:true}));
   else if (tab==='contacts') body=panel(t('Zapytania kontaktowe i reklamowe','Contact and advertising enquiries'),data.contacts.length?data.contacts.map(c=>`<details>
-    <summary>${c.kind==='ad'?t('Reklama','Advertising'):t('Kontakt','Contact')} · ${e(c.name)} · ${e(day(ctx,c.created_at,true))} · ${c.handled_at?t('Obsłużone','Handled'):t('Nowe','New')}</summary>
+    <summary>${c.kind==='ad'?t('Reklama','Advertising'):c.kind==='brand_partner'?t('Partner marki','Brand partnership'):t('Kontakt','Contact')} · ${e(c.name)} · ${e(day(ctx,c.created_at,true))} · ${c.handled_at?t('Obsłużone','Handled'):t('Nowe','New')}</summary>
     <p>${e(c.email)}</p><p class="prose">${e(c.body)}</p>${!c.handled_at?apiForm('/admin/contacts/'+c.id,reasonField(ctx)+submit(t('Oznacz jako obsłużone','Mark as handled'),'check'),{reload:true}):''}</details>`).join(''):
     `<p class="muted">${t('Brak zapytań.','No enquiries.')}</p>`);
   else if (tab==='support') body=await supportAdminPanel(ctx);
