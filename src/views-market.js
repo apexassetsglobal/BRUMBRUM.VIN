@@ -195,6 +195,23 @@ function vehicleSearchForm(ctx,{home=false,values={},sort='',open=false}={}) {
         <button type="button" data-brand-tab="popular" aria-pressed="true">${e(t('Popularne','Popular'))}</button>
         <button type="button" data-brand-tab="all" aria-pressed="false">${e(t('Wszystkie marki','All brands'))}</button>
       </div>
+      <label class="brand-picker-category">${e(t('Kategoria pojazdów','Vehicle category'))}
+        <select data-brand-category>
+          <option value="car">${e(t('Samochody osobowe','Passenger cars'))}</option>
+          <option value="motorcycle">${e(t('Motocykle','Motorcycles'))}</option>
+          <option value="scooter">${e(t('Skutery i motorowery','Scooters and mopeds'))}</option>
+          <option value="quad">${e(t('Quady','ATVs'))}</option>
+          <option value="van">${e(t('Samochody dostawcze','Vans'))}</option>
+          <option value="truck">${e(t('Ciężarówki','Trucks'))}</option>
+          <option value="farm">${e(t('Maszyny rolnicze','Agricultural machinery'))}</option>
+          <option value="construction">${e(t('Maszyny budowlane','Construction machinery'))}</option>
+          <option value="industrial">${e(t('Maszyny przemysłowe','Industrial machinery'))}</option>
+          <option value="camper">${e(t('Kampery','Motorhomes'))}</option>
+          <option value="trailer">${e(t('Przyczepy i naczepy','Trailers'))}</option>
+          <option value="marine_air">${e(t('Łodzie i jednostki wodne','Watercraft'))}</option>
+          <option value="other">${e(t('Rowery i inne pojazdy','Bicycles and other vehicles'))}</option>
+        </select>
+      </label>
       <label class="brand-picker-query">${e(t('Szukaj marki','Find brand'))}<input type="search" data-brand-query autocomplete="off" placeholder="${e(t('Wpisz nazwę marki','Type a brand name'))}"></label>
       <div class="brand-picker-content"><div class="brand-picker-grid" data-brand-grid></div><nav class="brand-picker-alphabet" data-brand-alphabet aria-label="${e(t('Indeks alfabetyczny','Alphabetical index'))}"></nav></div>
       <p class="brand-picker-status" data-brand-status role="status"></p>
