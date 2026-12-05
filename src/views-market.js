@@ -6,6 +6,7 @@ import { brandCopy, catalogFor, demoGalleries, ensureDemo, features, options, re
 import { activeBanners, managedBannerId } from './banners.js';
 import { catalogBodyGroups, partsCatalogGroups, semiTrailerBodies, vehicleBodyChoices, vehicleCatalogOrder, vehicleFeatures } from './vehicle-types.js';
 import { heavyVehicleFilters } from './vehicle-catalog.js';
+import { manufacturerProfiles } from './manufacturer-profiles.js';
 import { byId, filterFields, listingsByKeys, photoDetailLabels, search, spinLimits } from './market.js';
 import { listingVin } from './listing-review.js';
 import { favorites } from './inbox.js';
@@ -373,20 +374,24 @@ export async function brandPage(ctx,brand) {
     const params=new URLSearchParams({type,make:brand,model});
     return `<a class="brand-model-link" href="${e(href(ctx,'/szukaj?'+params))}">${e(model)} ${icon('arrow',15)}</a>`;
   }).join('');
+  const profile=Object.hasOwn(manufacturerProfiles,brand)?manufacturerProfiles[brand]:null;
+  const headquarters=profile?(ctx.lang==='pl'?profile.cityPl+', '+profile.countryPl:profile.cityEn+', '+profile.countryEn):'';
+  const official=profile?.official?`<a class="btn" href="${e(profile.official)}" target="_blank" rel="noopener noreferrer">${icon('arrow',18)} ${ctx.t('Oficjalna strona','Official website')}</a>`:'';
   const partnerParams=new URLSearchParams({brand,source:'brand-partnership'});
   const contact=href(ctx,'/kontakt?'+partnerParams);
   return {title:brand,index:false,body:wrap(`
     <nav><a class="text-link" href="${e(searchUrl)}">${icon('back',17)} ${ctx.t('Wyniki marki','Brand listings')}</a></nav>
     <section class="brand-profile-head">
       <div class="brand-profile-square" aria-label="${e(ctx.t('Siedziba producenta — zdjęcie w przygotowaniu','Manufacturer headquarters — image pending'))}">${icon('building',36)}</div>
-      <div class="brand-profile-intro"><h1>${e(brand)}</h1><p>${ctx.t('Katalog modeli i ogłoszeń BRUMBRUM.VIN','Models and listings on BRUMBRUM.VIN')}</p></div>
+      <div class="brand-profile-intro"><h1>${e(brand)}</h1>${headquarters?`<p>${e(ctx.t('Siedziba główna: ','Headquarters: ')+headquarters)}</p>`:''}<p>${ctx.t('Katalog modeli i ogłoszeń BRUMBRUM.VIN','Models and listings on BRUMBRUM.VIN')}</p></div>
     </section>
     <div class="brand-profile-actions">
+      ${official}
       <a class="btn" href="#brand-models">${icon('grid',18)} ${ctx.t('Modele','Models')}</a>
       <a class="btn" href="${e(searchUrl)}">${icon('search',18)} ${ctx.t('Ogłoszenia','Listings')}</a>
       <a class="btn" href="${e(contact)}">${icon('message',18)} ${ctx.t('Zostań partnerem marki','Become a brand partner')}</a>
     </div>
-    <p class="brand-profile-note">${ctx.t('Zgłoszenie współpracy jest kierowane do BRUMBRUM.VIN. Nie oznacza autoryzacji producenta. Oficjalna strona i zdjęcie siedziby pojawią się po weryfikacji danych marki.','Partnership enquiries go to BRUMBRUM.VIN and do not grant manufacturer authorisation. Official links and headquarters photos will be added after verification.')}</p>
+    <p class="brand-profile-note">${ctx.t('Zgłoszenie współpracy jest kierowane do BRUMBRUM.VIN. Nie oznacza autoryzacji producenta. Zdjęcie siedziby zostanie dodane po potwierdzeniu praw do wykorzystania fotografii.','Partnership enquiries go to BRUMBRUM.VIN and do not grant manufacturer authorisation. Headquarters photos will be added after reuse rights are verified.')}</p>
     <section id="brand-models"><h2>${ctx.t('Modele','Models')} ${e(brand)}</h2><div class="brand-model-grid">${modelLinks||`<p>${ctx.t('Brak modeli w katalogu','No models in catalogue')}</p>`}</div></section>
   `,'brand-profile-page')};
 }
