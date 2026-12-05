@@ -391,6 +391,8 @@ export async function brandPage(ctx,brand) {
     const params=new URLSearchParams({type,make:brand,model});
     return `<a class="brand-model-link" href="${e(href(ctx,'/szukaj?'+params))}">${e(model)} ${icon('arrow',15)}</a>`;
   }).join('');
+  const logoFiles={"Audi":"audi","BMW":"bmw","Volkswagen":"volkswagen","Toyota":"toyota","Porsche":"porsche","Ford":"ford","Tesla":"tesla","Volvo":"volvo","Honda":"honda","Hyundai":"hyundai","Kia":"kia","Ferrari":"ferrari","Lamborghini":"lamborghini","Renault":"renault","Peugeot":"peugeot","Opel":"opel","Škoda":"skoda","Nissan":"nissan"};
+  const brandLogo=Object.hasOwn(logoFiles,brand)?`<img src="/assets/manufacturer-logos/${logoFiles[brand]}.svg" alt="" width="90" height="90" loading="eager">`:icon('building',36);
   const profile=Object.hasOwn(manufacturerProfiles,brand)?manufacturerProfiles[brand]:null;
   const headquarters=profile?(ctx.lang==='pl'?profile.cityPl+', '+profile.countryPl:profile.cityEn+', '+profile.countryEn):'';
   const official=profile?.official?`<a class="btn" href="${e(profile.official)}" target="_blank" rel="noopener noreferrer">${icon('arrow',18)} ${ctx.t('Oficjalna strona','Official website')}</a>`:'';
@@ -399,7 +401,7 @@ export async function brandPage(ctx,brand) {
   return {title:brand,index:false,body:wrap(`
     <nav><a class="text-link" href="${e(searchUrl)}">${icon('back',17)} ${ctx.t('Wyniki marki','Brand listings')}</a></nav>
     <section class="brand-profile-head">
-      <div class="brand-profile-square" aria-label="${e(ctx.t('Siedziba producenta — zdjęcie w przygotowaniu','Manufacturer headquarters — image pending'))}">${icon('building',36)}</div>
+      <div class="brand-profile-square" aria-label="${e(ctx.t('Siedziba producenta — zdjęcie w przygotowaniu','Manufacturer headquarters — image pending'))}">${brandLogo}</div>
       <div class="brand-profile-intro"><h1>${e(brand)}</h1>${headquarters?`<p>${e(ctx.t('Siedziba główna: ','Headquarters: ')+headquarters)}</p>`:''}<p>${ctx.t('Katalog modeli i ogłoszeń BRUMBRUM.VIN','Models and listings on BRUMBRUM.VIN')}</p></div>
     </section>
     <div class="brand-profile-actions">
