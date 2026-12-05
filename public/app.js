@@ -639,7 +639,7 @@ for (const form of $$('[data-search-form]')) {
     const status=$('[data-brand-status]',brandDialog);
     const close=$('[data-brand-close]',brandDialog);
     const tabs=$('[data-brand-tab]',brandDialog);
-    const popular=new Set(['Audi','BMW','Mercedes-Benz','Volkswagen','Toyota','Volvo','Ford','Porsche','Škoda','Tesla','Honda','Hyundai','Kia','Renault','Peugeot','Fiat','Opel','Ferrari','Lamborghini','BYD','Trek','Specialized','Giant','Cube','Kross','Romet']);
+    const popular=new Set(['Audi','BMW','Mercedes-Benz','Volkswagen','Toyota','Volvo','Ford','Porsche','Škoda','Tesla','Honda','Hyundai','Kia','Renault','Peugeot','Fiat','Opel','Ferrari','Lamborghini','BYD','MG','Omoda','Jaecoo','Leapmotor','XPeng','NIO','Zeekr','Geely','Chery','Dongfeng','Changan','Deepal','GWM','Hongqi','Denza','Trek','Specialized','Giant','Cube','Kross','Romet']);
     const collator=new Intl.Collator(lang||'pl',{sensitivity:'base',numeric:true});
     const normalizeBrand=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l').toLowerCase();
     let tab='popular',letter='';
