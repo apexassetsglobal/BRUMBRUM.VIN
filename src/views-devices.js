@@ -15,7 +15,9 @@ export function offlinePage(ctx) {
   {headers:{'Content-Type':'text/html; charset=utf-8','Content-Language':ctx.lang,'Cache-Control':'private, no-store'}});
 }
 
-export function installPage(ctx) {
+export async function installPage(ctx) {
+  const tvOffer=(await search(ctx,new URLSearchParams(),{limit:1})).offers[0];
+  const tvImage=tvOffer?.photos?.[0]?.url||tvOffer?.photos?.[0]?.thumb||tvOffer?.cover||'';
   const t=ctx.t;
   const title=t('Zainstaluj aplikację','Install the app');
   return {title,body:wrap(`
@@ -59,7 +61,16 @@ export function installPage(ctx) {
         <p>${t('Jeśli Twój zegarek otwiera strony internetowe, użyj uproszczonego widoku z najnowszymi ofertami, cenami i ulubionymi z konta.','If your watch can open websites, use the compact view for new listings, prices and your account favorites.')}</p>
         ${link(ctx,'/zegarek',t('Otwórz widok na zegarek','Open the watch view'),'btn','arrow')}
       </section>
-    </div>`)};
+    </div>
+    <section class="device-tv-promo panel">
+      <div class="device-tv-copy">
+        <span>${e(t('TRYB TV DOSTĘPNY','TV MODE AVAILABLE'))}</span>
+        <h2>BRUMBRUM.VIN Smart TV</h2>
+        <p>${e(t('Oglądaj prawdziwe ogłoszenia w pełnoekranowych rolkach. Strzałki góra–dół zmieniają oferty, a lewo–prawo zdjęcia.','Watch real listings in full-screen reels. Up and down change listings; left and right change photos.'))}</p>
+        <a class="btn primary" href="${e(href(ctx,'/tv?widok=rolki'))}">${e(t('Oglądaj rolki ogłoszeń','Watch listing reels'))}</a>
+      </div>
+      ${tvOffer&&tvImage?`<a class="device-tv-preview" href="${e(href(ctx,'/tv?widok=rolki'))}" aria-label="${e(t('Otwórz rolki ogłoszeń','Open listing reels'))}"><img src="${e(tvImage)}" alt="${e(titleOf(tvOffer))}"><strong>${e(titleOf(tvOffer))}</strong></a>`:`<div class="device-tv-preview device-tv-preview-empty"><span>${e(t('Rolki aktualnych ogłoszeń BRUMBRUM.VIN','Current BRUMBRUM.VIN listing reels'))}</span></div>`}
+    </section>`)};
 }
 
 function watchPath(saved=false,slug='') {

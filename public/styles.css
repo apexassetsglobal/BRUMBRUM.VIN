@@ -4556,3 +4556,18 @@ button.support-option:is(:hover,:focus-visible),.support-selected {border-color:
   .reel-data-content { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .reel-detail-facts,.reel-detail-actions { grid-column:1/-1; }
 }
+
+/* TV entry on the app installation page */
+.device-tv-promo{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(20px,3vw,42px);margin-top:24px;padding:clamp(22px,3vw,42px);border:0;border-radius:22px;background:linear-gradient(120deg,#071827,#0b3553 68%,#10456a);color:#fff;overflow:hidden}
+.device-tv-copy{display:grid;justify-items:start;gap:12px}
+.device-tv-copy>span{font-size:.82rem;font-weight:800;letter-spacing:.18em;color:#8dc5ff}
+.device-tv-copy h2{margin:0;color:#fff;font-size:clamp(1.5rem,2.4vw,2.2rem);text-align:left}
+.device-tv-copy p{margin:0 0 6px;max-width:38rem;color:#d8e6f4;line-height:1.6}
+.device-tv-copy .btn{min-height:54px;padding-inline:20px}
+.device-tv-preview{position:relative;display:block;min-height:220px;aspect-ratio:16/9;overflow:hidden;border:1px solid #ffffff26;border-radius:18px;background:#10293e}
+.device-tv-preview img{display:block;width:100%;height:100%;min-height:220px;position:absolute;inset:0;object-fit:cover}
+.device-tv-preview:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#071522e8)}
+.device-tv-preview strong{position:absolute;z-index:1;left:22px;right:22px;bottom:18px;color:#fff;font-size:clamp(1.1rem,1.8vw,1.6rem)}
+.device-tv-preview-empty{display:grid;place-items:center;padding:24px;color:#d8e6f4;text-align:center}
+.device-tv-preview-empty:after{display:none}
+@media(max-width:720px){.device-tv-promo{grid-template-columns:1fr}.device-tv-preview{min-height:170px}.device-tv-preview img{min-height:170px}.device-tv-copy .btn{width:100%;justify-content:center}}
