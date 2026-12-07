@@ -12,13 +12,13 @@ const copy = {
     [
       "Konto i opłaty",
       "Accounts and fees",
-      "Możesz przeglądać katalog bez konta. Publikacja i wiadomości wymagają zalogowania. Umowa o prowadzenie konta rozpoczyna się po zakończeniu rejestracji i trwa do jego zamknięcia. Podstawowa publikacja jest bezpłatna. Do korzystania potrzebujesz internetu i aktualnej przeglądarki z JavaScriptem. Dane i preferencje kontaktu zmienisz w ustawieniach. Konto z hasłem możesz zamknąć w ustawieniach po potwierdzeniu hasłem. Jeśli logujesz się wyłącznie przez ChatGPT lub nie możesz zakończyć usługi w ustawieniach, skorzystaj z formularza Kontakt.",
+      "Możesz przeglądać katalog bez konta. Publikacja i wiadomości wymagają zalogowania. Umowa o prowadzenie konta rozpoczyna się po zakończeniu rejestracji i trwa do jego zamknięcia. Podstawowa publikacja ogłoszeń jest bezpłatna. Operator udostępnia również opcjonalne usługi płatne realizowane za pośrednictwem Stripe: wyróżnienie pojedynczego ogłoszenia na 30 dni (100 PLN) oraz abonament miesięczny dla salonów i komisów (1000 PLN/mies.), obejmujący pakiet publikacji i wyróżnień dla firm motoryzacyjnych. Szczegółowy zakres pakietów widoczny jest przed dokonaniem płatności. Do korzystania potrzebujesz internetu i aktualnej przeglądarki z JavaScriptem. Dane i preferencje kontaktu zmienisz w ustawieniach. Konto z hasłem możesz zamknąć w ustawieniach po potwierdzeniu hasłem. Jeśli logujesz się przez zewnętrznego dostawcę tożsamości (ChatGPT, Google, Apple) lub nie możesz zakończyć usługi w ustawieniach, skorzystaj z formularza Kontakt.",
       "You can browse without an account. Publishing and messaging require sign-in. The account agreement starts when registration is complete and ends when the account is closed. Basic publication is free. You need internet access and an up-to-date browser with JavaScript. Use account settings to edit your details and contact preferences or close a password-based account by confirming your password. If you only use ChatGPT sign-in or cannot close the account in settings, use the Contact form."
     ],
     [
       "Dobrowolne wsparcie",
       "Voluntary contributions",
-      "Publikacja ogłoszenia jest zawsze bezpłatna. Dobrowolne wsparcie BRUMBRUM.VIN obejmuje jednorazowe wpłaty 10, 100, 1 000 lub 10 000 PLN. Nie wpływa na widoczność ani pozycjonowanie ogłoszenia. Nie uruchamia subskrypcji ani automatycznego odnawiania. Płatność potwierdzasz na stronie Stripe, gdy obsługa wpłat jest włączona. Rezygnacja z wpłaty nie wycofuje ogłoszenia.",
+      "Podstawowa publikacja ogłoszenia jest zawsze bezpłatna. Dobrowolne wsparcie BRUMBRUM.VIN obejmuje jednorazowe wpłaty 10, 100, 1 000 lub 10 000 PLN. Nie wpływa na widoczność ani pozycjonowanie ogłoszenia. Nie uruchamia subskrypcji ani automatycznego odnawiania. Płatność potwierdzasz na stronie Stripe, gdy obsługa wpłat jest włączona. Rezygnacja z wpłaty nie wycofuje ogłoszenia.",
       "Listing publication is always free. Voluntary support for BRUMBRUM.VIN consists of one-time contributions of PLN 10, 100, 1,000 or 10,000. It does not affect listing visibility or ranking. It does not start a subscription or automatic renewal. When contributions are enabled, you confirm payment on Stripe. Abandoning a contribution does not withdraw your listing."
     ],
     [
@@ -54,13 +54,13 @@ const copy = {
     [
       "Reklamacje i odstąpienie",
       "Complaints and withdrawal",
-      "Reklamację dotyczącą działania BrumBrum.VIN złóż przez formularz Kontakt lub na dane operatora podane poniżej. Podaj opis sprawy i sposób kontaktu. Operator odpowiada konsumentowi na trwałym nośniku w terminie 14 dni, chyba że przepisy przewidują inny termin. Jeśli przysługuje Ci prawo odstąpienia od umowy zawartej z operatorem na odległość, masz co do zasady 14 dni od jej zawarcia na wysłanie jednoznacznego oświadczenia. Możesz też skorzystać z pomocy właściwego rzecznika konsumentów.",
+      "Reklamację dotyczącą działania BrumBrum.VIN złóż przez formularz Kontakt lub na dane operatora podane na wstępie Regulaminu. Podaj opis sprawy i sposób kontaktu. Operator odpowiada konsumentowi na trwałym nośniku w terminie 14 dni, chyba że przepisy przewidują inny termin. Jeśli przysługuje Ci prawo odstąpienia od umowy zawartej z operatorem na odległość, masz co do zasady 14 dni od jej zawarcia na wysłanie jednoznacznego oświadczenia. Możesz też skorzystać z pomocy właściwego rzecznika konsumentów. W przypadku płatnych usług cyfrowych (wyróżnienie ogłoszenia na 30 dni lub abonament dla salonów i komisów) uruchomienie usługi bezpośrednio po opłaceniu, przed upływem terminu odstąpienia, następuje na wyraźne żądanie użytkownika. Jeżeli konsument odstąpi od umowy w ustawowym terminie po zgłoszeniu takiego żądania i otrzymaniu wymaganych prawem informacji, rozliczenie obejmuje proporcjonalną część świadczenia wykonanego do chwili odstąpienia. Prawo odstąpienia wygasa po pełnym wykonaniu usługi, pod warunkiem uprzedniej wyraźnej zgody konsumenta oraz poinformowania go o utracie tego prawa i przyjęcia tej informacji do wiadomości.",
       "Use the Contact form or the operator details below to complain about BrumBrum.VIN. Describe the issue and tell us how to reach you. The operator responds to consumer complaints on a durable medium within 14 days unless another statutory deadline applies. If you have a right to withdraw from a distance agreement with the operator, you generally have 14 days from conclusion to send a clear statement. You may also seek help from the relevant consumer ombudsman."
     ],
     [
       "Niezgodność usługi cyfrowej z umową",
       "Digital service conformity",
-      "Jeśli usługa cyfrowa jest niezgodna z umową, konsument może zażądać doprowadzenia jej do zgodności. W sytuacjach przewidzianych w ustawie o prawach konsumenta może też obniżyć cenę lub odstąpić od umowy. Oświadczenie o odstąpieniu możesz przesłać na dane operatora podane na końcu. Podaj usługę, datę zawarcia umowy, imię i nazwisko oraz sposób kontaktu.",
+      "Jeśli usługa cyfrowa jest niezgodna z umową, konsument może zażądać doprowadzenia jej do zgodności. W sytuacjach przewidzianych w ustawie o prawach konsumenta może też obniżyć cenę lub odstąpić od umowy. Oświadczenie o odstąpieniu możesz przesłać na dane operatora podane na wstępie Regulaminu. Podaj usługę, datę zawarcia umowy, imię i nazwisko oraz sposób kontaktu.",
       "If a digital service does not conform to the contract, a consumer may request that it be brought into conformity. Where the Polish Consumer Rights Act provides for it, the consumer may also seek a price reduction or withdraw. Send your withdrawal statement using the operator details below. Include the service, contract date, name and contact details."
     ],
     [
@@ -218,7 +218,7 @@ export function info(ctx,kind) {
     const remaining=kind==='privacy'?flash(t(
       'Do potwierdzenia pozostają okresy przechowywania archiwum, wiadomości i zgłoszeń oraz informacje o przekazywaniu danych poza EOG.',
       'Retention periods for archived data, messages and reports, and details of transfers outside the EEA, are pending confirmation.'),'warn'):'';
-    body=status+remaining+paragraphs(ctx,kind)+operator;
+    body=kind==='terms'?status+operator+paragraphs(ctx,kind):status+remaining+paragraphs(ctx,kind)+operator;
   } else {
     body=paragraphs(ctx,kind)+`<div class="${kind==='help'?'info-contact':'inline'}">${kind==='dealers'?link(ctx,ctx.user?.profile_type==='company'?'/panel-dealera':ctx.user?'/ustawienia':'/zarejestruj',
       t('Przejdź do konta firmowego','Open business account'),'btn primary','building'):link(ctx,'/kontakt',t('Skontaktuj się z nami','Contact us'),'btn primary','message')}</div>`;
