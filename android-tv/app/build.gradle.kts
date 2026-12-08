@@ -2,7 +2,7 @@ plugins { id("com.android.application") }
 
 android {
     namespace = "vin.brumbrum.tv"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         applicationId = "vin.brumbrum.tv"
         minSdk = 23
