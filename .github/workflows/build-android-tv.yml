@@ -1,4 +1,4 @@
-name: Build BRUMBRUM.VIN Android TV APK
+name: Build BRUMBRUM.VIN Android TV
 on:
   push:
     branches: [main]
@@ -16,16 +16,40 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v4
-      - name: Install Android SDK Platform 37
+      - name: Install Android SDK Platform 36
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - name: Build debug APK
+      - name: Build debug APK for device testing
         run: gradle --no-daemon -p android-tv assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: BRUMBRUM-VIN-Android-TV-debug-APK
           path: android-tv/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Build signed Play Store AAB
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "Play AAB skipped: configure the four Android signing secrets in GitHub."
+            exit 0
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/brumbrum-upload-key.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          ANDROID_KEYSTORE_PATH="$KEYSTORE_PATH" gradle --no-daemon -p android-tv bundleRelease
+      - name: Upload signed Play Store AAB
+        if: hashFiles('android-tv/app/build/outputs/bundle/release/app-release.aab') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRUMBRUM-VIN-Android-TV-Play-AAB
+          path: android-tv/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
