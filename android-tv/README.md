@@ -1,18 +1,31 @@
 # BRUMBRUM.VIN Smart TV — Android TV package
 
-This Android TV launcher app opens the live BRUMBRUM.VIN reels at `https://brumbrum.vin/tv`. It uses HTTPS WebView; listings, account data, and moderation remain on the existing service.
+The Android TV app launches the live BRUMBRUM.VIN TV experience at https://brumbrum.vin/tv. Listings, accounts and moderation use the existing BRUMBRUM.VIN service. Package ID: `vin.brumbrum.tv` (fixed once the Play listing is created).
 
-## Build the APK
+## Test on Android TV / Google TV
 
-Open this `android-tv` folder in Android Studio and let it install Android SDK Platform 37 and Android Gradle Plugin 9.5.0. Then choose **Build > Build App Bundle(s) / APK(s) > Build APK(s)**. The installable debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+GitHub Actions builds a debug APK on changes to `android-tv/`. Download `BRUMBRUM-VIN-Android-TV-debug-APK` from the successful run in the repository's Actions tab. The debug APK is for sideload testing only; it cannot be submitted to Google Play.
 
-GitHub Actions also builds the APK when `android-tv/` changes. Download the `BRUMBRUM-VIN-Android-TV-debug-APK` artifact from the successful workflow run in the repository's Actions tab.
+## Prepare a signed Google Play bundle
 
-## Install on Google TV / Android TV
+1. Create an upload keystore on a trusted computer. Keep a secure offline backup. Never commit it or share the passwords in chat.
+   ```sh
+   keytool -genkeypair -v -keystore brumbrum-upload-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias brumbrum-upload
+   base64 -w 0 brumbrum-upload-key.jks
+   ```
+2. In GitHub, open **Settings > Secrets and variables > Actions** and add these repository secrets:
+   - `ANDROID_KEYSTORE_BASE64`: output from the base64 command
+   - `ANDROID_KEYSTORE_PASSWORD`: keystore password
+   - `ANDROID_KEY_ALIAS`: `brumbrum-upload` (or the alias you chose)
+   - `ANDROID_KEY_PASSWORD`: key password
+3. Run **Actions > Build BRUMBRUM.VIN Android TV > Run workflow** on `main`. Download the `BRUMBRUM-VIN-Android-TV-Play-AAB` artifact. The workflow skips this artifact until all four signing secrets exist.
+4. Sign in to your Google Play Console developer account and create the app with package ID `vin.brumbrum.tv`. Enroll in Play App Signing and use the AAB as the upload-signed bundle.
+5. Complete the store listing and policy declarations. Android TV submission needs an unaltered screenshot of the real TV experience, a 320×180 TV banner containing the app name, a description that says “Android TV”, privacy policy and app-access details for reviewer login if sign-in is required.
+6. In Play Console, choose **Setup > Advanced settings > Form factors > Add release type > Android TV**, upload the AAB to a testing track, test on a TV device, then submit it for review. Google decides approval and publication.
 
-1. Download the APK to a USB drive or use a file-transfer app supported by the TV.
-2. Open it with a file manager. Allow that file manager to install unknown apps when Android asks.
-3. Confirm **Install** and launch **BRUMBRUM.VIN TV** from the TV home screen.
-4. The app needs internet access and uses the TV remote's D-pad, OK, and Back controls.
+## Important
 
-The debug APK is intended for direct testing and sideloading. Google Play publication and upgrade-safe production signing require a Play Console developer account and private release key. Never publish a private signing key in this repository.
+- Current Android TV build targets API 35, meeting the current Android TV target API requirement.
+- The debug build has a separate `.debug` package ID. Only the release AAB uses `vin.brumbrum.tv`.
+- Never put a keystore, passwords, reviewer credentials, or service secrets in the repository.
+- This repository workflow creates the signed AAB; it does not create a Play Console listing or submit/release the app on your behalf.
