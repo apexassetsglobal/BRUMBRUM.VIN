@@ -1,3 +1,4 @@
+import epaModels from './epa-models.json' with {type:'json'};
 import { youtubePromotionsSection } from './youtube-promotions.js';
 import { spinViewer } from './spin-viewer.js';
 import { demoSellerReels, publicReels } from './views-reels.js';
@@ -400,6 +401,30 @@ export async function dealerProfiles(ctx,limit=9) {
     GROUP BY u.id,c.name,c.logo_key,u.show_profile_images ORDER BY total DESC,u.name LIMIT ?`,ctx.scope,limit);
 }
 
+export async function modelDirectory(ctx) {
+  const {t}=ctx;
+  ctx.catalog=await catalogFor(ctx);
+  const makes=ctx.catalog.makesByType[''];
+  const make=ctx.url.searchParams.get('make')||'';
+  if (make&&!Object.hasOwn(makes,make)) missing();
+  const title=t('Wszystkie marki','All brands');
+  const searchLink=model=>link(ctx,'/szukaj?'+new URLSearchParams(model?{make,model}:{make}),
+    model?t('Szukaj ogłoszeń tego modelu','Find listings for this model'):t('Wszystkie ogłoszenia marki','All listings for this brand'));
+  if (!make) {
+    const brands=Object.keys(makes).map(name=>link(ctx,'/marki?'+new URLSearchParams({make:name}),name)).join(' ');
+    return {title,body:wrap(pageHead(title)+panel('',brands))};
+  }
+  const specs=Object.hasOwn(epaModels,make)?epaModels[make]:{};
+  const cards=makes[make].map(model=>{
+    const record=Object.hasOwn(specs,model)?specs[model]:null;
+    const image=make==='Toyota'&&model==='GR Corolla'
+      ? '<figure><img src="/assets/model-directory/gr-corolla.webp" width="800" loading="lazy" style="max-width:100%;height:auto" alt="Toyota GR Corolla"><figcaption>'+t('Ilustracja poglądowa AI','AI illustration')+'</figcaption></figure>':'';
+    const details=record?'<p>'+[record[1],record[0],'USA',record[2]?record[2]+' l':'',record[3]?record[3]+' '+t('cyl.','cyl.'):'',record[4],record[5]].filter(Boolean).map(e).join(' · ')+'</p><a class="text-link" href="https://www.fueleconomy.gov/feg/noframes/'+e(record[6])+'.shtml">'+t('Dane wersji według EPA','EPA variant specifications')+'</a>':'<p>'+t('Brak potwierdzonych danych technicznych.','Verified specifications are unavailable.')+'</p>';
+    return panel(model,image+details+searchLink(model));
+  }).join('');
+  return {title:make,body:wrap(link(ctx,'/marki',title,'text-link')+pageHead(make,'',searchLink(''))+cards)};
+}
+
 export async function home(ctx) {
   const t=ctx.t;
   ctx.catalog=await catalogFor(ctx);
@@ -424,6 +449,7 @@ export async function home(ctx) {
   </div></div></section>
   <div class="wrap home-content">
     ${vehicleSearchForm(ctx,{home:true})}
+    ${link(ctx,'/marki',t('Wszystkie marki','All brands'),'btn','grid')}
     ${adCarousel(ctx,adsReady)}
     ${!adsReady?`<p class="muted">${t('Banery ALL4RENT są chwilowo niedostępne.','The ALL4RENT banners are temporarily unavailable.')}</p>`:''}
     ${banners.length?managedBanners(ctx,banners):''}

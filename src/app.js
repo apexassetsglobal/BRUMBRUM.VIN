@@ -131,6 +131,7 @@ async function page(ctx) {
   if(path==='/moje-ogloszenia/import'||path==='/administracja/import')return automationPage(ctx);
   if (/^\/(uslugi|moje-uslugi|moderacja-uslug)(\/|$)/.test(path))return servicePage(ctx);
   if (path==='/') return market.home(ctx);
+  if (path==='/marki') return market.modelDirectory(ctx);
   if (path==='/szukaj') return market.searchPage(ctx);
   if (path==='/rolki') return reelsPage(ctx);
   if (path==='/salon') return redirect(href(ctx,'/szukaj'));

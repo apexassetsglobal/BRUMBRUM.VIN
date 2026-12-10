@@ -1,3 +1,4 @@
+import epaModels from './epa-models.json' with {type:'json'};
 import { defaultHomeLogo, originalBrandLogo } from './brand-logos.js';
 import { after, changes, id, now, row, rows, stmt, text } from './core.js';
 import { semiTrailerBodies, vehicleTypes, vehicleBodies } from './vehicle-types.js';
@@ -87,6 +88,13 @@ export async function catalogFor(ctx) {
   }
   for (const [type,makes] of byType) {
     if (Object.hasOwn(vehicleModels,type)) addConfiguredModels(makes,vehicleModels[type]);
+  }
+  for (const [make,models] of Object.entries(epaModels)) {
+    if (makeOverrides.get(make)===false) continue;
+    for (const [model,record] of Object.entries(models)) {
+      const group=byType.get(record[7]);
+      if (group && modelOverrides.get(make)?.get(model)!==false) addModel(group,make,model);
+    }
   }
   for (const [type,body,,,models] of Object.values(heavyVehicleFilters)) {
     if (!byType.has(type)) continue;
