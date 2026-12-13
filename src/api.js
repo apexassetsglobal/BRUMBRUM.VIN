@@ -1,5 +1,5 @@
 import { submitYouTubePromotion, changeYouTubePromotion, youtubePromotionReturn } from './youtube-promotions.js';
-import { publishReel, removeReel } from './reels.js';
+import { publishReel, removeReel, editReel, countPlay } from './reels.js';
 import { assertSameOrigin, cleanReturn, cookie, forbidden, input, invalid, isId, json, missing, rate, redirect, requireUser, row, run, text, truth, withAuthReturn } from './core.js';
 import * as auth from './accounts.js';
 import * as market from './market.js';
@@ -67,6 +67,13 @@ export async function api(ctx) {
   }
   if (!['POST','PUT'].includes(method)) missing();
   assertSameOrigin(ctx);
+  if (area==='reels' && method==='POST' && action==='play' && !target && isId(key)) {
+    if (!ctx.demo && isHumanTraffic(ctx.req)) {
+      await rate(ctx,'reel-play',180,600,ctx.ip);
+      await countPlay(ctx,key);
+    }
+    return ok();
+  }
   if (area==='banner-event'&&method==='POST'&&!key) {
     if (ctx.demo||!isHumanTraffic(ctx.req)) return ok();
     const {banner,event}=await input(ctx,512);
@@ -89,7 +96,7 @@ export async function api(ctx) {
   if (area==='reels' && method==='POST' && !key) {
     await rate(ctx,'company-reels',12,3600);
     await publishReel(ctx);
-    return ok({next:ctx.prefix+'/panel-dealera#rolki'});
+    return ok({next:ctx.prefix+(ctx.req.headers.get('X-Reel-Market')==='robotics'?'/roboty':'')+'/moje-rolki#rolki'});
   }
   if (area==='asset' && method==='POST') return ok({key:await staff.uploadBrandAsset(ctx,key,action)});
   const body=await input(ctx,area==='dealer'?300000:area==='admin'?240000:65536);
@@ -134,6 +141,10 @@ export async function api(ctx) {
     if (key==='owner') {await auth.bootstrapOwner(ctx,body);return ok({next:'/administracja'});}
     if (key==='change') {await auth.changePassword(ctx,body);return ok();}
     if (key==='delete') return withCookies({next:'/'},cookieHeader(await auth.removeAccount(ctx,body)));
+  }
+  if (area==='reels' && method==='POST' && action==='edit' && !target && isId(key)) {
+    await editReel(ctx,key,body);
+    return ok();
   }
   if (area==='reels' && method==='POST' && action==='remove' && !target && isId(key)) {
     await removeReel(ctx,key);

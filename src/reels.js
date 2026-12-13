@@ -3,21 +3,21 @@ import { videoLimit, videoMime, videoObject } from './videos.js';
 
 const reelLimit = 24;
 
-function requireCompany(ctx) {
+function requireSeller(ctx) {
   const user = requireUser(ctx);
-  if (user.profile_type !== 'company' || !user.verified_at) forbidden();
+  if (!user.verified_at) forbidden();
   return user;
 }
 
 export function companyReels(ctx,userId) {
-  return rows(ctx.db,`SELECT r.id,r.caption,l.slug AS offer_slug,l.type AS listing_type
+  return rows(ctx.db,`SELECT r.id,r.caption,r.listing_id,r.play_count,l.slug AS offer_slug,l.type AS listing_type
     FROM company_reels r LEFT JOIN listings l ON l.id=r.listing_id
       AND l.user_id=r.user_id AND l.status IN ('published','sold') AND l.scope=?
     WHERE r.user_id=? ${ctx.robotics?"AND l.type='robot'":''} ORDER BY r.created_at DESC,r.id DESC LIMIT ?`,ctx.scope,userId,reelLimit);
 }
 
 export async function publishReel(ctx) {
-  const user = requireCompany(ctx);
+  const user = requireSeller(ctx);
   const caption = text(ctx.req.headers.get('X-Reel-Caption'),3000);
   let decodedCaption;
   try { decodedCaption = decodeURIComponent(caption); }
@@ -35,7 +35,7 @@ export async function publishReel(ctx) {
   try {
     const result = await run(ctx.db,`INSERT INTO company_reels(id,user_id,listing_id,caption,mime,size,created_at)
       SELECT ?,u.id,?,?,?,?,? FROM users u WHERE u.id=? AND u.scope=? AND u.deleted_at IS NULL
-      AND u.verified_at IS NOT NULL AND u.profile_type='company'
+      AND u.verified_at IS NOT NULL
       AND (SELECT COUNT(*) FROM company_reels WHERE user_id=u.id) < ?`,
       reel,listingId,text(decodedCaption,240),mime,bytes.length,now(),user.id,ctx.scope,reelLimit);
     if (!changes(result)) fail(409,'Nie można opublikować rolki. Sprawdź konto i limit 24 rolek.','Could not publish. Check your account and the 24-reel limit.');
@@ -45,8 +45,27 @@ export async function publishReel(ctx) {
   }
 }
 
+export async function editReel(ctx,key,body) {
+  const user=requireSeller(ctx);
+  const listing=body.listing||null;
+  if (typeof body.caption!=='string'||body.caption.length>240|| (listing&&!isId(listing))) {
+    fail(422,'Sprawdź dane rolki.','Check reel details.');
+  }
+  const result=await run(ctx.db,`UPDATE company_reels SET caption=?,listing_id=?
+    WHERE id=? AND user_id=? AND (? IS NULL OR EXISTS(
+      SELECT 1 FROM listings WHERE id=? AND user_id=? AND scope=? AND status='published'
+    ) OR listing_id=?)`,text(body.caption,240),listing,key,user.id,listing,listing,user.id,ctx.scope,listing);
+  if (!changes(result)) missing();
+}
+
+export async function countPlay(ctx,key) {
+  await run(ctx.db,`UPDATE company_reels SET play_count=play_count+1 WHERE id=? AND user_id<>?
+    AND EXISTS(SELECT 1 FROM users u WHERE u.id=company_reels.user_id AND u.scope=?
+    AND u.verified_at IS NOT NULL AND u.deleted_at IS NULL)`,key,ctx.user?.id||'',ctx.scope);
+}
+
 export async function removeReel(ctx,key) {
-  const user = requireCompany(ctx);
+  const user = requireSeller(ctx);
   const removed = await run(ctx.db,'DELETE FROM company_reels WHERE id=? AND user_id=?',key,user.id);
   if (!changes(removed)) missing();
   await ctx.env.BUCKET.delete('videos/'+key).catch(error => console.error('reel_cleanup_failed',error.name));
@@ -55,7 +74,7 @@ export async function removeReel(ctx,key) {
 export async function reelResponse(ctx,key) {
   const reel = isId(key) && await row(ctx.db,`SELECT r.id,r.mime,r.size FROM company_reels r
     JOIN users u ON u.id=r.user_id WHERE r.id=? AND u.scope=? AND u.deleted_at IS NULL
-    AND u.verified_at IS NOT NULL AND u.profile_type='company'`,key,ctx.scope);
+    AND u.verified_at IS NOT NULL`,key,ctx.scope);
   if (!reel) missing();
   return videoObject(ctx,reel,true);
 }
@@ -82,10 +101,10 @@ export function feedReels(ctx,limit,offset,companiesOnly=false,sellerId='') {
     u.profile_type,NULL AS make,NULL AS model,NULL AS price,NULL AS currency,r.created_at,0 AS listing_video,
     l.type AS listing_type,NULL AS tradeMode,NULL AS rentalPrice,NULL AS rentalUnit
     FROM company_reels r JOIN users u ON u.id=r.user_id
-    LEFT JOIN companies c ON c.user_id=u.id
+    LEFT JOIN companies c ON c.user_id=u.id AND u.profile_type='company'
     LEFT JOIN listings l ON l.id=r.listing_id AND l.user_id=r.user_id
       AND l.scope=u.scope AND l.status IN ('published','sold')
-    WHERE u.scope=? AND u.deleted_at IS NULL AND u.verified_at IS NOT NULL AND u.profile_type='company'
+    WHERE u.scope=? AND u.deleted_at IS NULL AND u.verified_at IS NOT NULL ${companiesOnly?"AND u.profile_type='company'":''}
       ${ctx.robotics?"AND l.type='robot'":"AND NOT EXISTS(SELECT 1 FROM listings robot_link WHERE robot_link.id=r.listing_id AND robot_link.type='robot')"}${sellerWhere}
     UNION ALL ${listingReelQuery} AND l.type${ctx.robotics?'=':'<>'}'robot'${companiesOnly?" AND u.profile_type='company'":''}${sellerWhere}
     ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`,...args);

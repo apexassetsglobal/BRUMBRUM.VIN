@@ -878,6 +878,7 @@ export async function detail(ctx,offer,{mode='public',extras=''}={}) {
         ${offerSection(t('Dane ogłoszenia','Listing details'),'calendar',`<dl class="offer-meta"><div><dt>${t('Data publikacji','Published')}</dt><dd>${e(day(ctx,offer.published_at))}</dd></div><div><dt>ID</dt><dd>${e(offer.id)}</dd></div></dl>`)}
         ${vinCheck(ctx,offer)}
       </div>${wrap(`${seller}
+      ${isPublic?await publicReels(ctx,offer.user_id,offer.id):''}
       ${similar.length?`<section class="market-section">${sectionHead(t('Podobne pojazdy','Similar vehicles'))}${await cards(ctx,similar)}</section>`:''}
       ${contactable?contactDialog(ctx,offer,false,messageReturn)+contactDialog(ctx,offer,true,viewingReturn)+(financing?financeDialog(ctx,offer,messageReturn):''):''}${isPublic?reportDialog(ctx,'listing',offer.id):''}`)}`};
 }
@@ -900,7 +901,7 @@ export async function sellerPage(ctx,key,companyOnly=false) {
   const company=profile.profile_type==='company';
   const name=(company&&profile.company)||profile.name;
   const listings=await search(ctx,new URLSearchParams(),{seller:profile.id,limit:60});
-  const [reels,sampleReels]=await Promise.all([company?publicReels(ctx,profile.id):'',demoSellerReels(ctx,profile.id)]);
+  const [reels,sampleReels]=await Promise.all([publicReels(ctx,profile.id),demoSellerReels(ctx,profile.id)]);
   return {title:name,index:listings.total>0||Boolean(reels),body:wrap(pageHead(name,company?t('Wizytówka firmy','Business profile'):t('Profil sprzedawcy','Seller profile'))+
     panel('',`${sellerCover(ctx,company&&profile.show_profile_images&&profile.panorama_key)}
       <div class="seller">${sellerThumbnail(ctx,company,profile.show_profile_images&&profile.logo_key,profile.show_profile_images&&profile.avatar_key)}<div><strong>${e(name)}</strong><small>${e(profile.city)}</small></div></div>

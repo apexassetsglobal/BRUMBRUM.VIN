@@ -160,9 +160,15 @@ export function authPage(ctx,kind) {
   return {title,body:wrap(`<div class="auth-layout">${panel('',`<div class="auth-header"><span class="mini-icon">${icon(kind==='owner'?'shield':'user',26)}</span><h1>${e(title)}</h1></div>${body}`)}</div>`)};
 }
 
+export async function myReels(ctx) {
+  const title=ctx.t('Moje rolki','My reels');
+  return {title,body:wrap(pageHead(title,'',link(ctx,'/konto',ctx.t('Moje konto','My account'),'btn','back'))+await manageReels(ctx))};
+}
+
 export async function account(ctx) {
   const t=ctx.t,u=ctx.user;
   const listings=menuLink(ctx,'/moje-ogloszenia','car',t('Moje ogłoszenia','My listings'),t('Szkice, moderacja i sprzedaż','Drafts, review and sales'))+
+    menuLink(ctx,'/moje-rolki','video',t('Moje rolki','My reels'),t('Dodaj film i sprawdź odtworzenia','Upload and see plays'))+
     menuLink(ctx,'/ulubione','star',t('Ulubione','Favorites'),(ctx.robotics?t('Zapisane roboty','Saved robots'):t('Zapisane pojazdy','Saved vehicles')))+
     menuLink(ctx,'/porownanie','scale',t('Porównywarka','Compare'),(ctx.robotics?t('Parametry wybranych robotów','Specifications of selected robots'):t('Parametry wybranych pojazdów','Specifications of selected vehicles')))+
     (ctx.robotics?(u.profile_type==='company'?menuLink(ctx,'/panel-dealera','upload',t('Import CSV robotów','Robot CSV import')):''):menuLink(ctx,'/moje-ogloszenia/import','upload',t('Import i automatyzacja','Import and automation')))+
@@ -317,6 +323,7 @@ export function listingsPage(ctx,items) {
     const editable=offer.status!=='pending';
     const listingContext=offer.type==='robot'?{...ctx,robotics:true}:ctx;
     const actions=[
+      offer.status==='published'?link(listingContext,'/moje-rolki?oferta='+offer.id,t('Dodaj rolkę','Add reel'),'btn','video'):'',
       editable?link(listingContext,'/sprzedaj/'+offer.id,t('Edytuj','Edit'),'btn','edit'):'',
       link(listingContext,'/podglad/'+offer.id,t('Podgląd','Preview'),'btn','image'),
       ['published','sold'].includes(offer.status)?link(listingContext,'/oferta/'+offer.slug,t('Otwórz ofertę','Open listing'),'btn','arrow'):'',
