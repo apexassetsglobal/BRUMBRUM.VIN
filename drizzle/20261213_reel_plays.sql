@@ -1,0 +1,1 @@
+ALTER TABLE company_reels ADD COLUMN play_count INTEGER NOT NULL DEFAULT 0;

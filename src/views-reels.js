@@ -6,26 +6,39 @@ import { byId, hydrate, phoneFor, search, spinLimits } from './market.js';
 import { robotRentalUnits } from './robot-catalog.js';
 import { apiForm, buttonEmbroideryLabel, choice, day, e, field, formStatus, href, icon, link, localized, panel, price, sectionHead, submit, titleOf } from './ui.js';
 
-function reelCards(ctx,reels,manage=false) {
+function reelCards(ctx,reels,manage=false,listings=[]) {
   const t = ctx.t;
   return `<div class="reel-grid">${reels.map(reel => `<article class="reel-card">
     <video controls playsinline preload="none" src="${href(ctx,'/rolka/'+reel.id)}"
-      aria-label="${e(reel.caption||t('Rolka firmy','Company reel'))}"></video>
+      aria-label="${e(reel.caption||t('Rolka sprzedawcy','Seller reel'))}"></video>
     ${reel.seller_id?link(ctx,'/dealer/'+reel.seller_id,reel.seller_name,'text-link'):''}
     ${reel.caption?`<p class="prose">${e(reel.caption)}</p>`:''}
     ${reel.offer_slug?link(ctx,(reel.listing_type==='robot'&&!ctx.robotics?'/roboty':'')+'/oferta/'+reel.offer_slug,t('Zobacz ogłoszenie','View listing'),'btn','arrow',{buttonFinish:true}):''}
+    ${manage?`<p><strong>${t('Odtworzenia','Plays')} · ${reel.play_count}</strong></p>
+      <details><summary class="btn">${t('Edytuj rolkę','Edit reel')}</summary>
+        ${apiForm('/reels/'+reel.id+'/edit',
+          field('caption',t('Opis rolki','Reel caption'),reel.caption,{attributes:'maxlength="240"'})+
+          choice(ctx,'listing',t('Powiązane ogłoszenie','Related listing'),{
+            ...(reel.listing_id?{[reel.listing_id]:t('Obecne ogłoszenie','Current listing')}:{}),
+            ...Object.fromEntries(listings.map(item=>[item.id,listingName(item)]))
+          },reel.listing_id,{placeholder:t('Bez ogłoszenia','No listing'),required:ctx.robotics})+
+          submit(t('Zapisz zmiany','Save changes'),'check'),{reload:true})}
+      </details>`:''}
     ${manage?apiForm('/reels/'+reel.id+'/remove',submit(t('Usuń rolkę','Delete reel'),'trash'),{
-      reload:true,confirm:t('Usunąć tę rolkę z wizytówki firmy?','Delete this reel from the business profile?')
+      reload:true,confirm:t('Usunąć tę rolkę z profilu?','Delete this reel from the profile?')
     }):''}
   </article>`).join('')}</div>`;
 }
 
-export async function publicReels(ctx,userId) {
-  const reels = await companyReels(ctx,userId);
-  return reels.length ? `<section class="market-section" id="rolki">${sectionHead(ctx.t('Rolki firmy','Company reels'))}${reelCards(ctx,reels)}</section>` : '';
+export async function publicReels(ctx,userId,listingId=null) {
+  const reels = (await companyReels(ctx,userId)).filter(r=>!listingId||r.listing_id===listingId);
+  return reels.length ? `<section class="market-section" id="rolki">${sectionHead(ctx.t('Rolki sprzedawcy','Seller reels'))}${reelCards(ctx,reels)}</section>` : '';
 }
 
+const listingName=item=>[item.make,item.model,item.year,'·',item.id.slice(0,6)].filter(Boolean).join(' ');
+
 export async function manageReels(ctx) {
+  if (!ctx.user.verified_at) return panel(ctx.t('Moje rolki','My reels'),ctx.t('Potwierdź adres e-mail, aby publikować rolki.','Verify your email to post reels.'));
   const t = ctx.t;
   const [reels,listings] = await Promise.all([
     companyReels(ctx,ctx.user.id),
@@ -35,18 +48,20 @@ export async function manageReels(ctx) {
   if (ctx.robotics && !listings.length) return `<div id="rolki">${panel(t('Rolki robotów','Robot reels'),
     `<p>${t('Najpierw opublikuj ogłoszenie robota. Następnie powiążesz z nim film demonstracyjny.','Publish a robot listing first, then attach a demonstration video.')}</p>`+
     link(ctx,'/sprzedaj',t('Wystaw robota','List a robot'),'btn'))}</div>`;
-  return `<div id="rolki">${panel(t('Rolki firmy','Company reels'),`
+  return `<div id="rolki">${panel(t('Dodaj rolkę','Add reel'),`
     <form class="stack" method="post" data-reel-upload${ctx.robotics?' data-market="robotics"':''}>
-      <p>${t('Dodaj film z telefonu lub komputera. Rolka pojawi się na wizytówce firmy. MP4 (H.264) lub WebM do 24 MB.','Upload a video from your phone or computer. The reel appears on your business profile. MP4 (H.264) or WebM up to 24 MB.')}</p>
+      <p>${t('Dodaj film z telefonu lub komputera. Rolka pojawi się na Twoim profilu. MP4 (H.264) lub WebM do 24 MB.','Upload a video from your phone or computer. The reel appears on your profile. MP4 (H.264) or WebM up to 24 MB.')}</p>
       ${field('video',t('Plik wideo','Video file'),'',{type:'file',required:true,attributes:'accept="video/mp4,video/webm,.mp4,.webm"'})}
+      <button type="button" class="btn" data-record-label hidden>${icon('video')}${t('Nagraj telefonem','Record video')}</button><input type="file" accept="video/*" capture="environment" data-record hidden>
+      <video data-record-preview hidden controls playsinline style="max-width:100%;max-height:42vh"></video>
       ${field('caption',t('Opis rolki','Reel caption'),'',{attributes:'maxlength="240"'})}
       ${listings.length?choice(ctx,'listing',t('Powiązane ogłoszenie','Related listing'),
-        Object.fromEntries(listings.map(item=>[item.id,[item.make,item.model,item.year].filter(Boolean).join(' ')])),
-        '',{placeholder:ctx.robotics?t('Wybierz robota','Select a robot'):t('Bez powiązanego ogłoszenia','No related listing'),required:ctx.robotics}):''}
+        Object.fromEntries(listings.map(item=>[item.id,listingName(item)])),
+        ctx.url.searchParams.get('oferta')||'',{placeholder:ctx.robotics?t('Wybierz robota','Select a robot'):t('Bez powiązanego ogłoszenia','No related listing'),required:ctx.robotics}):''}
       <div class="inline">${submit(t('Opublikuj rolkę','Publish reel'),'upload')}</div>
       ${formStatus}
     </form>
-    ${reels.length?reelCards(ctx,reels,true):''}`)}</div>`;
+    ${reels.length?reelCards(ctx,reels,true,listings):''}`)}</div>`;
 }
 
 const feedSize = 12;

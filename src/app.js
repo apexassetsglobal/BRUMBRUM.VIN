@@ -162,7 +162,7 @@ async function page(ctx) {
       return view;
     }
   }
-  const privateAreas=['konto','sprzedaj','podglad','moje-ogloszenia','ustawienia','wiadomosci','powiadomienia','panel-dealera','moderacja','administracja','wsparcie'];
+  const privateAreas=['konto','moje-rolki','sprzedaj','podglad','moje-ogloszenia','ustawienia','wiadomosci','powiadomienia','panel-dealera','moderacja','administracja','wsparcie'];
   if (!privateAreas.includes(section)||extra) missing();
   if (!ctx.user) {
     if (path==='/wsparcie' && !ctx.url.searchParams.has('ogloszenie')) {
@@ -174,6 +174,7 @@ async function page(ctx) {
   }
   if (!key) {
     if (section==='wsparcie') return supportPage(ctx);
+    if (section==='moje-rolki') return account.myReels(ctx);
     if (section==='konto') return account.account(ctx);
     if (section==='sprzedaj') return ctx.robotics?robots.sellStart(ctx):account.sellStart(ctx);
     if (section==='moje-ogloszenia') return account.listingsPage(ctx,(await mine(ctx)).filter(item=>!ctx.robotics||item.type==='robot'));
